@@ -1,0 +1,181 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plano Offshore TI/Telecom - Luiz</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Planejamento pessoal</p>
+      <h1>Offshore TI / Telecom</h1>
+      <p class="lead">Foco no básico: registro profissional pelo caminho mais simples (CRT/CFT com o técnico em Telecomunicações) + plano de estudos completo para voltar à ativa.</p>
+      <nav class="nav">
+        <a href="#registro">Passo a passo CRT</a>
+        <a href="#estudos">Plano de estudos</a>
+        <a href="#certificacoes">Certificações</a>
+        <a href="#checklist">Checklist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card highlight" id="foco">
+      <h2>Foco recomendado (básico)</h2>
+      <ul>
+        <li><strong>Registro principal:</strong> CRT (Conselho Regional dos Técnicos Industriais) / CFT, usando o <strong>diploma Técnico em Telecomunicações</strong>. É o caminho mais básico, rápido e aceito para vagas técnicas offshore.</li>
+        <li><strong>Seu diferencial:</strong> Nível superior em Ciência da Computação fortalece o currículo para vagas de Analista/Infra/Redes, mas <strong>não exige conselho</strong> obrigatório.</li>
+        <li><strong>CREA:</strong> só faz sentido se você for usar um diploma de nível superior/tecnólogo em área com atribuição no sistema CONFEA/CREA (ex.: tecnólogo/engenharia em Telecom). Para o objetivo básico, <strong>não é prioridade</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="registro">
+      <h2>Passo a passo: Registro no CRT/CFT (sem vínculo empregatício)</h2>
+      <p class="muted">Base: portal SINCETI (CFT). Prazos e taxas podem variar; confirme no portal antes de pagar.</p>
+      <ol class="steps">
+        <li>
+          <h3>1) Separe os documentos (PDF legível)</h3>
+          <ul>
+            <li>Diploma/Certificado de Técnico em Telecomunicações (frente e verso) ou declaração de conclusão (para provisório).</li>
+            <li>Histórico escolar.</li>
+            <li>RG e CPF (ou CNH).</li>
+            <li>Título de eleitor + certidão de quitação eleitoral.</li>
+            <li>Reservista (homens até 45 anos).</li>
+            <li>Comprovante de residência.</li>
+            <li>Foto 3x4 digital.</li>
+          </ul>
+        </li>
+        <li>
+          <h3>2) Confirme a validade do curso no SISTEC</h3>
+          <p>Verifique se sua escola/curso técnico está registrado no SISTEC (MEC). Isso evita pendências na análise.</p>
+        </li>
+        <li>
+          <h3>3) Crie o cadastro no SINCETI</h3>
+          <p>Acesse <a href="https://servicos.sinceti.net.br/" target="_blank" rel="noopener">servicos.sinceti.net.br</a>, crie sua conta e escolha <strong>Registro Definitivo</strong> (com diploma) ou <strong>Provisório</strong> (com declaração).</p>
+        </li>
+        <li>
+          <h3>4) Preencha os dados e anexe os arquivos</h3>
+          <p>Informe formação técnica em Telecomunicações, dados pessoais e faça upload dos PDFs. Revise nomes e números antes de enviar.</p>
+        </li>
+        <li>
+          <h3>5) Pague a taxa de análise/anuidade</h3>
+          <p>Gere o boleto/PIX no próprio sistema. Referência (2027, sujeita a confirmação): taxa de análise ~R$ 70,89 + 1ª anuidade com desconto ~R$ 38,22 (total ~R$ 109,11). Guarde o comprovante.</p>
+        </li>
+        <li>
+          <h3>6) Acompanhe a análise</h3>
+          <p>Acompanhe pelo portal (prazo comum: 10–30 dias úteis). Se houver exigência, corrija o documento apontado.</p>
+        </li>
+        <li>
+          <h3>7) Ative a carteira digital</h3>
+          <p>Após aprovação, ative sua identidade/carteira no app <strong>e-Técnico</strong> (CFT). Tenha o número de registro em mãos para currículos e contratos.</p>
+        </li>
+      </ol>
+
+      <details class="details">
+        <summary>Opcional: quando olhar para o CREA-RJ</summary>
+        <p>Use o CREA-RJ apenas se tiver diploma de nível superior/tecnólogo com atribuição no CONFEA/CREA e quiser registro nessa categoria. Passos gerais: <a href="https://servicos-crea-rj.sitac.com.br/" target="_blank" rel="noopener">servicos-crea-rj.sitac.com.br</a> &rarr; cadastro &rarr; Registro Profissional &rarr; anexar diploma/histórico/documentos &rarr; pagar taxas &rarr; acompanhar análise. Para o objetivo básico de embarque em TI/Telecom, o CRT já atende o requisito de registro técnico.</p>
+      </details>
+    </section>
+
+    <section class="card" id="estudos">
+      <h2>Plano de estudos completo (4 semanas + prática contínua)</h2>
+      <p class="muted">Rotina base: 1h30 a 2h por dia (5-6 dias/semana). Regra: 60% prática, 40% teoria. Anote erros e repita os labs.</p>
+
+      <div class="grid">
+        <div class="week">
+          <h3>Semana 1 — Redes e diagnóstico</h3>
+          <ul>
+            <li><strong>Dia 1-2 (IP/Sub-redes):</strong> IPv4, máscara (/24,/16), gateway, DNS, DHCP x IP fixo. <em>Prática:</em> configurar IP fixo no Windows e voltar para DHCP.</li>
+            <li><strong>Dia 3-4 (CMD/PowerShell):</strong> <code>ipconfig /all</code>, <code>/release</code>, <code>/renew</code>, <code>/flushdns</code>, <code>ping -t</code>, <code>tracert</code>, <code>nslookup</code>, <code>arp -a</code>, <code>netstat -ano</code>. <em>Prática:</em> diagnosticar "sem internet" em 5 passos.</li>
+            <li><strong>Dia 5 (Cabeamento físico):</strong> T568A/T568B, direto x crossover, Cat5e/Cat6, RJ-45, patch panel, keystone, teste de link. <em>Prática:</em> crimpar/revisar um cabo e testar continuidade.</li>
+            <li><strong>Dia 6-7 (Switch/VLAN/Wi-Fi):</strong> switch gerenciável, VLAN, porta access x trunk, SSID, 2.4/5GHz, canal, roaming básico. <em>Prática:</em> desenhar rede pequena (roteador-switch-AP-PCs) e mapear IPs.</li>
+          </ul>
+        </div>
+        <div class="week">
+          <h3>Semana 2 — Windows, AD e suporte</h3>
+          <ul>
+            <li><strong>Dia 8-9 (Active Directory):</strong> domínio x grupo de trabalho, ingressar PC no domínio, usuário/grupo, reset de senha, bloqueio, permissões NTFS x compartilhamento. <em>Prática:</em> simular AD em VM e criar usuários/grupos.</li>
+            <li><strong>Dia 10-11 (SO e periféricos):</strong> Windows 10/11, impressora em rede (IP/fila), drivers, backup PST/OneDrive, Gerenciador de Tarefas, Event Viewer, <code>gpupdate /force</code>, <code>sfc /scannow</code>. <em>Prática:</em> instalar impressora por IP e mapear pasta.</li>
+            <li><strong>Dia 12 (Hardware):</strong> diagnóstico de RAM/SSD/fonte/superaquecimento, BIOS/boot, troca segura de componentes, checklist de manutenção. <em>Prática:</em> montar checklist de diagnóstico de um PC que não liga.</li>
+            <li><strong>Dia 13 (Racks e energia):</strong> organização de rack, patch cords, PDU, nobreak/UPS, aterramento básico, leitura de alarmes. <em>Prática:</em> desenhar rack com switch, patch panel, servidor e UPS.</li>
+            <li><strong>Dia 14 (Telecom offshore):</strong> noções de VSAT, VoIP/SIP, CFTV IP, rádios VHF/UHF, latência/links. <em>Prática:</em> fluxograma de chamada VoIP e checklist de link satelital degradado.</li>
+          </ul>
+        </div>
+        <div class="week">
+          <h3>Semana 3 — Segurança, ITIL e rotina offshore</h3>
+          <ul>
+            <li><strong>Dia 15 (ITIL/chamados):</strong> incidente x requisição, prioridade/impacto, SLA, registro de chamado, escalonamento, handover de turno. <em>Prática:</em> abrir 3 tickets fictícios completos.</li>
+            <li><strong>Dia 16 (Segurança básica):</strong> antivírus/EDR, MFA, política de senha, phishing, least privilege, backup 3-2-1. <em>Prática:</em> checklist de hardening básico de estação.</li>
+            <li><strong>Dia 17 (Rede aplicada):</strong> roteamento básico, NAT, DNS interno/externo, perda de pacote, jitter. <em>Prática:</em> laboratório no Packet Tracer com 2 redes e roteador.</li>
+            <li><strong>Dia 18 (Windows Server/serviços):</strong> DHCP, DNS, file server, compartilhamento, logs. <em>Prática:</em> VM com Windows Server avaliando papéis.</li>
+            <li><strong>Dia 19 (Linux básico útil):</strong> navegação, permissões, <code>ip a</code>, <code>ping</code>, <code>ss</code>, <code>tail</code>, serviços. <em>Prática:</em> checar rede e logs numa VM Linux.</li>
+            <li><strong>Dia 20 (Revisão geral):</strong> simuladão de troubleshooting ponta a ponta (físico &rarr; rede &rarr; SO &rarr; aplicação).</li>
+          </ul>
+        </div>
+        <div class="week">
+          <h3>Semana 4 — Empregabilidade e simulação de campo</h3>
+          <ul>
+            <li><strong>Dia 21:</strong> Atualizar CV com Técnico Telecom + Sup. CC + foco Field Service/Infra/Telecom Offshore.</li>
+            <li><strong>Dia 22:</strong> LinkedIn/Gupy/Vagas.com: perfil, palavras-chave (Field Service, NOC, Offshore, Telecom, VSAT, Redes, Windows).</li>
+            <li><strong>Dia 23:</strong> Roteiro de entrevista: "conte um incidente que você resolveu" (use método STAR).</li>
+            <li><strong>Dia 24:</strong> Revisar NR-10/NR-37 (escopo e conceitos) e segurança operacional em plataforma.</li>
+            <li><strong>Dia 25:</strong> Simulado prático: PC sem rede, impressora offline, usuário bloqueado no AD, link VoIP ruim.</li>
+            <li><strong>Dia 26-28:</strong> Lacunas pessoais + refazer os labs mais fracos + montar portfólio simples (este site + anotações de labs).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>Recursos gratuitos:</strong> Cisco Networking Academy (Networking Basics, Computer Hardware Basics, Packet Tracer), Microsoft Learn (Windows/AD/Security), Fundação Bradesco (redes/segurança). 
+      </div>
+    </section>
+
+    <section class="card" id="certificacoes">
+      <h2>Certificações de segurança (quando fizer sentido)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Curso</th><th>Para quê</th><th>Validade</th><th>Observação</th></tr></thead>
+          <tbody>
+            <tr><td>CBSP</td><td>Segurança básica/salvatagem (obrigatório para embarque)</td><td>5 anos</td><td>Homologação Marinha do Brasil (DPC). Fazer perto do embarque/processo seletivo.</td></tr>
+            <tr><td>T-HUET</td><td>Escape de helicóptero submerso</td><td>4 anos</td><td><strong>Exigir OPITO + CA-EBS</strong> (padrão Petrobras/operadoras). Fazer perto do embarque.</td></tr>
+            <tr><td>NR-37</td><td>Segurança em plataformas</td><td>conforme NR</td><td>Diferencial; baixo custo.</td></tr>
+            <tr><td>NR-10</td><td>Segurança em eletricidade</td><td>conforme NR</td><td>Diferencial para telecom/infra.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Referência de preços RJ (conversa): CBSP+T-HUET OPITO ~R$2.100–R$3.400; NR-37 ~R$160–260; NR-10 ~R$250–450. Confirmar valores atuais.</p>
+    </section>
+
+    <section class="card" id="checklist">
+      <h2>Checklist de ação</h2>
+      <ul class="checklist">
+        <li><label><input type="checkbox"> Separar documentos do técnico em Telecom (PDF)</label></li>
+        <li><label><input type="checkbox"> Conferir curso no SISTEC</label></li>
+        <li><label><input type="checkbox"> Criar cadastro no SINCETI e solicitar registro CRT/CFT</label></li>
+        <li><label><input type="checkbox"> Pagar taxa e acompanhar análise</label></li>
+        <li><label><input type="checkbox"> Ativar carteira e-Técnico</label></li>
+        <li><label><input type="checkbox"> Iniciar Semana 1 do plano de estudos</label></li>
+        <li><label><input type="checkbox"> Montar laboratório (Packet Tracer + VM Windows/AD)</label></li>
+        <li><label><input type="checkbox"> Atualizar CV e LinkedIn (Field Service/Telecom Offshore)</label></li>
+        <li><label><input type="checkbox"> Monitorar vagas (Infotec, Minsait/Indra, DXC/Stefanini, Marlink, Modec, SBM, OceanPact, Ocyan)</label></li>
+        <li><label><input type="checkbox"> Agendar CBSP + T-HUET OPITO quando houver demanda/vaga</label></li>
+      </ul>
+      <p class="muted small">Checklist salvo apenas no navegador (localStorage).</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Feito para planejamento pessoal. Confirme taxas, prazos e pré-requisitos nos sites oficiais antes de pagar.</p>
+  </footer>
+  <script>
+    const boxes = document.querySelectorAll('.checklist input[type="checkbox"]');
+    boxes.forEach((box, i) => {
+      const k = 'chk-' + i;
+      box.checked = localStorage.getItem(k) === '1';
+      box.addEventListener('change', () => localStorage.setItem(k, box.checked ? '1' : '0'));
+    });
+  </script>
+</body>
+</html>
