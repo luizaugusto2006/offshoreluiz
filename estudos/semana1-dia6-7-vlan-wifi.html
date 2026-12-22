@@ -1,0 +1,161 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dias 6-7: Switch, VLAN e Wi-Fi | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 1 · Dias 6-7</p>
+      <h1>Switch, VLAN e Wi-Fi</h1>
+      <p class="lead">Como switches funcionam, o que são VLANs, portas access vs trunk, e configuração básica de Wi-Fi.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana1-dia5-cabeamento.html">← Anterior: Cabeamento</a>
+      <a href="semana2-dia8-9-ad.html">Próximo: Active Directory →</a>
+    </div>
+
+    <section class="card">
+      <h2>Switch — o cérebro da rede local</h2>
+      <div class="concept">
+        <h3>O que faz</h3>
+        <ul>
+          <li>Conecta dispositivos na <strong>mesma rede</strong> (LAN)</li>
+          <li>Aprende a localizar cada dispositivo pelo <strong>MAC address</strong> (tabela CAM)</li>
+          <li>Encamina pacotes <strong>só para a porta correta</strong> (não como hub, que joga para todas)</li>
+          <li>Opera na <strong>camada 2</strong> (enlace) do modelo OSI</li>
+          <li>Tipos: gerenciável (configurável) vs não-gerenciável (plug and play)</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Portas de um switch</h3>
+        <ul>
+          <li><strong>Porta Access:</strong> conecta um dispositivo final (PC, impressora, IP phone). Tráfego de uma única VLAN.</li>
+          <li><strong>Porta Trunk:</strong> conecta switch ↔ switch ou switch ↔ roteador. Tráfego de <strong>múltiplas VLANs</strong> (usa tag 802.1Q).</li>
+          <li><strong>Porta Uplink:</strong> conexão com equipamento superior (switch pai ou roteador).</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Configuração básica de switch Cisco (modo exec privilegiado)</span>
+<span class="highlight-cmd">enable</span>
+<span class="highlight-cmd">configure terminal</span>
+
+<span class="comment"># Criar VLAN</span>
+<span class="highlight-cmd">vlan 10</span>
+ name TI
+<span class="highlight-cmd">vlan 20</span>
+ name ADMIN
+<span class="highlight-cmd">vlan 99</span>
+ name NATIVE
+
+<span class="comment"># Configurar porta access (PC na VLAN 10)</span>
+<span class="highlight-cmd">interface FastEthernet0/1</span>
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+
+<span class="comment"># Configurar trunk (entre switches)</span>
+<span class="highlight-cmd">interface GigabitEthernet0/1</span>
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,99
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>VLAN — Redes Virtuais</h2>
+      <div class="concept">
+        <h3>Por que VLAN?</h3>
+        <p>VLAN (Virtual LAN) permite dividir um switch físico em <strong>múltiplas redes lógicas</strong>, mesmo que os PCs estejam no mesmo switch.</p>
+        <ul>
+          <li><strong>Segurança:</strong> Financeiro não vê TI (broadcast isolado)</li>
+          <li><strong>Organização:</strong> por departamento, andar, função</li>
+          <li><strong>Performance:</strong> menos broadcast = menos ruído</li>
+          <li><strong>Mobilidade:</strong> PC move de sala mas mantém VLAN (se o switch for configurado)</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Conceitos-chave</h3>
+        <ul>
+          <li><strong>VLAN 1:</strong> VLAN padrão de fábrica (não usar para produção)</li>
+          <li><strong>NATIVE VLAN:</strong> VLAN não-taggeada no trunk (deve ser a mesma nos dois lados)</li>
+          <li><strong>Broadcast domain:</strong> cada VLAN = um broadcast domain separado</li>
+          <li><strong>Roteamento entre VLANs:</strong> precisa de router ou switch L3 (router-on-a-stick)</li>
+          <li><strong>802.1Q:</strong> protocolo que adiciona tag de VLAN nos frames</li>
+        </ul>
+      </div>
+
+      <div class="tip-box">
+        <strong>Em entrevista:</strong> perguntam "o que é VLAN?" e "qual a diferença entre access e trunk?". Responda com os conceitos acima — é cobrança clássica.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Wi-Fi — configuração e boas práticas</h2>
+      <div class="concept">
+        <h3>Conceitos essenciais</h3>
+        <table>
+          <thead><tr><th>Termo</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td><strong>SSID</strong></td><td>Nome da rede Wi-Fi visível para os clientes</td></tr>
+            <tr><td><strong>Banda 2.4 GHz</strong></td><td>Maior alcance, mais lenta, mais interferência (microondas, Bluetooth)</td></tr>
+            <tr><td><strong>Banda 5 GHz</strong></td><td>Menor alcance, mais rápida, menos interferência</td></tr>
+            <tr><td><strong>6 GHz (Wi-Fi 6E)</strong></td><td>Mais rápida, menos dispositivos compatíveis</td></tr>
+            <tr><td><strong>Canal</strong></td><td>Frequência dentro da banda (no Brasil: 1-11 em 2.4GHz; 36-165 em 5GHz)</td></tr>
+            <tr><td><strong>Roaming</strong></td><td>Mobilidade entre APs sem perder conexão (802.11r)</td></tr>
+            <tr><td><strong>WPA3</strong></td><td>Padrão de segurança mais recente (usar sempre que possível)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="concept">
+        <h3>Boas práticas de configuração</h3>
+        <ul>
+          <li><strong>2.4 GHz:</strong> canais 1, 6 ou 11 (não se sobrepõem)</li>
+          <li><strong>5 GHz:</strong> canais 36, 40, 44, 48 (ou 149-165)</li>
+          <li>Use <strong>WPA2/WPA3-Personal</strong> (ou WPA3-Enterprise com RADIUS em empresa)</li>
+          <li>Troque a senha padrão do roteador/AP</li>
+          <li>Desative WPS (é inseguro)</li>
+          <li>Posicione APs no <strong>teto</strong>, centralizados, longe de metal/parede grossa</li>
+          <li>Em ambiente empresarial: use <strong>controlador de APs</strong> ou cloud-managed (Ubiquiti, Cisco Meraki, Fortinet)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Abra o Packet Tracer e monte: 1 roteador, 2 switches, 4 PCs (2 em cada VLAN). Configure trunks entre switches.</li>
+        <li>Teste: PC da VLAN 10 consegue pingar PC da VLAN 20? Por quê? (Não, sem roteamento)</li>
+        <li>Adicione um roteador (router-on-a-stick) e faça os PCs se comunicarem entre VLANs.</li>
+        <li>No seu Wi-Fi doméstico: verifique quantos dispositivos estão conectados na banda 2.4 vs 5 GHz. Qual é melhor para seu caso?</li>
+        <li>Pesquise: qual o canal do Wi-Fi do seu vizinho? Troque o seu para evitar interferência.</li>
+        <li>Simule: 3 switches em cascata (trunk em todos). Quantos saltos de broadcast até o último PC?</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://pt.cisco.com/c/en/us/support/docs/lan-switching/vlan/13846-01.html" target="_blank" rel="noopener">Cisco — Configurando VLANs</a>
+      <a href="https://www.youtube.com/results?search_query=packet+tracer+vlan+trunk+tutorial" target="_blank" rel="noopener">YouTube — Packet Tracer VLAN e Trunk</a>
+      <a href="https://www.youtube.com/results?search_query=wi-fi+configura%C3%A7%C3%A3o+canais+2.4+5ghz" target="_blank" rel="noopener">YouTube — Wi-Fi: canais e bandas</a>
+      <a href="https://www.networkworld.com/article/3026916/what-is-a-vlan-and-how-does-it-work.html" target="_blank" rel="noopener">Network World — O que é VLAN</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana1-dia5-cabeamento.html">← Anterior: Cabeamento</a>
+      <a href="semana2-dia8-9-ad.html">Próximo: Active Directory →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 1 · Dias 6-7 · Switch, VLAN e Wi-Fi</p></footer>
+</body>
+</html>

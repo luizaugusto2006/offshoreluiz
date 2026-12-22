@@ -1,0 +1,174 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 15: ITIL e chamados | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 3 · Dia 15</p>
+      <h1>ITIL e gestão de chamados</h1>
+      <p class="lead">Incidente vs requisição, SLA, prioridade, registro de chamado e handover de turno. A rotina de suporte no dia a dia.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana2-dia14-telecom.html">← Anterior: Telecom offshore</a>
+      <a href="semana3-dia16-seguranca.html">Próximo: Segurança →</a>
+    </div>
+
+    <section class="card">
+      <h2>ITIL — o que é</h2>
+      <div class="concept">
+        <h3>Conceito</h3>
+        <p>ITIL (Information Technology Infrastructure Library) é um conjunto de boas práticas para gestão de serviços de TI. Não é software — é um <strong>framework</strong> (conjunto de regras/processos).</p>
+        <ul>
+          <li><strong>ITIL v4:</strong> modelo de valor de serviço (4 dimensões + 7 princípios)</li>
+          <li><strong>Serviço de TI:</strong> qualquer coisa que gera valor para o usuário (email, rede, sistema, suporte)</li>
+          <li><strong>Stakeholder:</strong> quem se interessa pelo serviço (usuário, cliente, equipe, fornecedor)</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Processos principais de suporte</h3>
+        <table>
+          <thead><tr><th>Processo</th><th>O que é</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Gestão de Incidentes</strong></td><td>Resolver o mais rápido possível</td><td>"Internet caiu" → resolver</td></tr>
+            <tr><td><strong>Gestão de Requisições</strong></td><td>Serviço novo solicitado pelo usuário</td><td>"Preciso de acesso à pasta X"</td></tr>
+            <tr><td><strong>Gestão de Problemas</strong></td><td>Encontrar a causa raiz de incidentes repetidos</td><td>"Internet cai toda semana" → investigar</td></tr>
+            <tr><td><strong>Gestão de Mudanças</strong></td><td>Controlar alterações no ambiente</td><td>"Vamos trocar o switch" → aprovação</td></tr>
+            <tr><td><strong>Gestão de Nível de Serviço</strong></td><td>Definir e monitorar SLAs</td><td>"Incidente crítico resolvido em 2h"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Incidente vs Requisição</h2>
+      <div class="concept">
+        <h3>Diferença fundamental</h3>
+        <ul>
+          <li><strong>Incidente:</strong> algo que <strong>quebrou</strong> e precisa ser restaurado (URGENTE)</li>
+          <li><strong>Requisição:</strong> algo <strong>novo</strong> que o usuário quer (não urgente, segue fluxo de aprovação)</li>
+        </ul>
+        <table>
+          <thead><tr><th></th><th>Incidente</th><th>Requisição</th></tr></thead>
+          <tbody>
+            <tr><td>Prioridade</td><td>Alta (produção parada)</td><td>Normal/Baixa</td></tr>
+            <tr><td>Exemplo</td><td>"Servidor de email fora do ar"</td><td>"Quero instalar o Photoshop"</td></tr>
+            <tr><td>SLA</td><td>Horas</td><td>Dias/semanas</td></tr>
+            <tr><td>Escalonamento</td><td>Imediato se crítico</td><td>Após aprovação</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Prioridade e SLA</h2>
+      <div class="concept">
+        <h3>Fórmula de prioridade</h3>
+        <p><strong>Prioridade = Impacto × Urgência</strong></p>
+        <table>
+          <thead><tr><th>Nível</th><th>Impacto</th><th>Urgência</th><th>Exemplo</th><th>SLA típico</th></tr></thead>
+          <tbody>
+            <tr><td><strong>P1 - Crítica</strong></td><td>Muitos usuários</td><td>Imediato</td><td>Servidor principal fora</td><td>1-4 horas</td></tr>
+            <tr><td><strong>P2 - Alta</strong></td><td>Departamento</td><td>Alta</td><td>Sistema de ERP lento</td><td>4-8 horas</td></tr>
+            <tr><td><strong>P3 - Média</strong></td><td>Poucos usuários</td><td>Média</td><td>Impressora com defeito</td><td>1-2 dias</td></tr>
+            <tr><td><strong>P4 - Baixa</strong></td><td>Individual</td><td>Baixa</td><td>"Como mudo a senha?"</td><td>3-5 dias</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip-box">
+        <strong>SLA (Service Level Agreement):</strong> acordo de nível de serviço. Ex: "Incidente P1 resolvido em até 4 horas". Se o SLA estoura, o chamado é escalonado.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Como registrar um chamado (modelo)</h2>
+      <div class="concept">
+        <h3>Campos obrigatórios de um bom chamado</h3>
+        <ol>
+          <li><strong>Titulo:</strong> curto e claro ("Servidor de email indisponível - Plataforma P-15")</li>
+          <li><strong>Solicitante:</strong> nome, setor, contato</li>
+          <li><strong>Descrição:</strong> o que aconteceu, quando começou, o que já foi tentado</li>
+          <li><strong>Impacto:</strong> quantas pessoas/áreas afetadas</li>
+          <li><strong>Urgência:</strong> quão rápido precisa ser resolvido</li>
+          <li><strong>Prioridade:</strong> calculada (Impacto × Urgência)</li>
+          <li><strong>SLA:</strong> prazo para resolução</li>
+          <li><strong>Status:</strong> Aberto → Em andamento → Aguardando usuário → Resolvido → Fechado</li>
+          <li><strong>Solução:</strong> o que foi feito para resolver</li>
+          <li><strong>Tempo de resolução:</strong> para métricas</li>
+        </ol>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Exemplo de registro de chamado (modelo texto)</span>
+<span class="highlight-cmd">Título:</span> PC da estação 5 sem acesso à rede - Plataforma P-15
+<span class="highlight-cmd">Data/Hora:</span> 22/12/2026 08:30
+<span class="highlight-cmd">Solicitante:</span> João (Operações) - Ramal 2050
+<span class="highlight-cmd">Descrição:</span> PC não conecta desde as 08:00. LED do switch apagado. Outros PCs na mesma sala funcionam.
+<span class="highlight-cmd">Impacto:</span> 1 usuário
+<span class="highlight-cmd">Urgência:</span> Alta (usuário sem trabalho)
+<span class="highlight-cmd">Prioridade:</span> P3 (Média) = Impacto baixo × Urgência alta
+<span class="highlight-cmd">Ações tomadas:</span> 1) Verificado cabo (OK) 2) Trocado patch cord (OK) 3) Porta do switch com defeito → migrado para porta 12
+<span class="highlight-cmd">Status:</span> Resolvido em 45 min
+<span class="highlight-cmd">Solução:</span> Porta 5 do switch 2 com defeito. Migrado para porta 12. Ticket aberto para substituição do switch.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Handover de turno</h2>
+      <div class="concept">
+        <h3>O que é</h3>
+        <p>Handover (passagem de turno) é a comunicação formal entre o turno que sai e o que entra. Em offshore, é OBRIGATÓRIO — 14x14, 12h por turno.</p>
+      </div>
+
+      <div class="concept">
+        <h3>Modelo de handover</h3>
+        <ol>
+          <li><strong>Chamados abertos:</strong> listar todos (número, status, prioridade, o que falta fazer)</li>
+          <li><strong>Chamados críticos:</strong> detalhar situação atual e próximo passo</li>
+          <li><strong>Incidentes em andamento:</strong> o que já foi testado, hipóteses</li>
+          <li><strong>Mudanças agendadas:</strong> manutenções previstas no turno seguinte</li>
+          <li><strong>Alertas/monitoramento:</strong> algo degradado (link VSAT instável, UPS em bateria)</li>
+          <li><strong>Pendências administrativas:</strong> chamados aguardando aprovação, peças para comprar</li>
+          <li><strong>Notas gerais:</strong> algo que o próximo precisa saber ("usuário X reclama muito de lentidão")</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Registre 3 chamados fictícios completos (use o modelo acima): 1 P1, 1 P2, 1 P4.</li>
+        <li>Calcule a prioridade: impacto alto + urgência baixa = ? (Resposta: P3 Média)</li>
+        <li>Escreva um handover de turno fictício com 5 itens (2 abertos, 1 crítico, 1 agendamento, 1 pendência).</li>
+        <li>Liste 5 perguntas que um bom técnico faria ao receber um chamado "PC não funciona".</li>
+        <li>Pesquise: qual a diferença entre ITIL e ITSM? (ITIL = framework, ITSM = prática/gestão de serviços)</li>
+        <li>Simule: usuário liga às 23h dizendo "servidor caiu". Qual prioridade? Quem você escalona?</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://www.axelos.com/resource-hub/itil-4" target="_blank" rel="noopener">Axelos — ITIL 4 (fonte oficial)</a>
+      <a href="https://www.youtube.com/results?search_query=itil+4+explicado+portugu%C3%AAs" target="_blank" rel="noopener">YouTube — ITIL 4 explicado</a>
+      <a href="https://www.youtube.com/results?search_query=gest%C3%A3o+de+incidentes+ti+sla+prioridade" target="_blank" rel="noopener">YouTube — Gestão de incidentes e SLA</a>
+      <a href="https://itsm.tools/" target="_blank" rel="noopener">ITSM.tools — Recursos de ITSM</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana2-dia14-telecom.html">← Anterior: Telecom offshore</a>
+      <a href="semana3-dia16-seguranca.html">Próximo: Segurança →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 3 · Dia 15 · ITIL e chamados</p></footer>
+</body>
+</html>

@@ -1,0 +1,155 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 5: Cabeamento físico | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 1 · Dia 5</p>
+      <h1>Cabeamento físico de rede</h1>
+      <p class="lead">Padrões de crimpagem, tipos de cabo, conectores RJ-45 e organização de patch panel. A base física de toda rede.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana1-dia3-4-cmd.html">← Anterior: CMD</a>
+      <a href="semana1-dia6-7-vlan-wifi.html">Próximo: VLAN e Wi-Fi →</a>
+    </div>
+
+    <section class="card">
+      <h2>Tipos de cabo de rede</h2>
+      <table>
+        <thead><tr><th>Tipo</th><th>Velocidade</th><th>Distância</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cat5</strong></td><td>100 Mbps</td><td>100m</td><td>Obsoleto — não usar</td></tr>
+          <tr><td><strong>Cat5e</strong></td><td>1 Gbps</td><td>100m</td><td>Muito usado em escritórios/educação</td></tr>
+          <tr><td><strong>Cat6</strong></td><td>1-10 Gbps</td><td>100m (10G até 55m)</td><td>Padrão atual para novas instalações</td></tr>
+          <tr><td><strong>Cat6a</strong></td><td>10 Gbps</td><td>100m</td><td>Redes de alta performance, data centers</td></tr>
+          <tr><td><strong>Cat7/Cat8</strong></td><td>10-40 Gbps</td><td>100m/30m</td><td>Data centers, uso especializado</td></tr>
+        </tbody>
+      </table>
+
+      <div class="concept">
+        <h3>UTP vs STP</h3>
+        <ul>
+          <li><strong>UTP (Unshielded):</strong> sem blindagem — mais barato, mais flexível, uso geral</li>
+          <li><strong>STP (Shielded):</strong> com blindagem — ambientes com interferência eletromagnética (industrial, offshore!)</li>
+          <li><strong>FTP:</strong> blindagem par a par — intermediário</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Padrões T568A e T568B</h2>
+      <p>Esses são os padrões de cores para crimpagem do conector RJ-45. O <strong>T568B</strong> é o mais usado no Brasil.</p>
+      <div class="concept">
+        <h3>Ordem das cores — T568B (padrão Brasil)</h3>
+        <div class="cmd-block">
+Pin 1: Branco/Laranja  ←  Pin 1: Branco/Laranja
+Pin 2: Laranja         ←  Pin 2: Laranja
+Pin 3: Branco/Verde    ←  Pin 3: Branco/Verde
+Pin 4: Azul            ←  Pin 4: Azul
+Pin 5: Branco/Azul     ←  Pin 5: Branco/Azul
+Pin 6: Verde           ←  Pin 6: Verde
+Pin 7: Branco/Marrom   ←  Pin 7: Branco/Marrom
+Pin 8: Marrom          ←  Pin 8: Marrom
+        </div>
+        <div class="tip-box">
+          <strong>Macete T568B:</strong> "Laranja no 1 e 2, Verde no 3 e 6, azul no 4 e 5, marrom no 7 e 8"
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>Cabo direto vs crossover</h3>
+        <ul>
+          <li><strong>Direto (straight-through):</strong> T568B nos dois lados. Usa para: PC ↔ Switch, Switch ↔ Roteador, Switch ↔ AP</li>
+          <li><strong>Crossover:</strong> T568B num lado, T568A no outro. Usa para: PC ↔ PC, Switch ↔ Switch (antigos), Roteador ↔ Roteador</li>
+          <li><strong>Modernamente:</strong> a maioria dos switches tem <strong>Auto-MDIX</strong> e detecta automaticamente — mas saber o conceito é cobrado em entrevista</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Crimpagem — passo a passo</h2>
+      <div class="concept">
+        <h3>Ferramentas necessárias</h3>
+        <ul>
+          <li>Cabo de rede (Cat5e ou Cat6)</li>
+          <li>Conectores RJ-45 (com o cabo, tipo "pass-through" é melhor para iniciantes)</li>
+          <li>Alicate de crimpagem</li>
+          <li>Descascador de cabo (ou alicate com função de corte)</li>
+          <li>Tester de rede (opcional mas recomendado)</li>
+        </ul>
+      </div>
+
+      <div class="practice">
+        <h3>Passo a passo</h3>
+        <ol>
+          <li>Descasque cerca de 3cm do cabo (cuidado para não cortar os fios internos)</li>
+          <li>Alinhe os 8 fios na ordem T568B (laranja, laranja, branco/verde, azul, branco/azul, verde, branco/marrom, marrom)</li>
+          <li>Corte todos na mesma altura (cerca de 1.2cm do final)</li>
+          <li>Insira no RJ-45 até o fundo — cada fio deve chegar ao final do conector</li>
+          <li>Verifique se a ordem está correta <strong>antes</strong> de crimpar</li>
+          <li>Crimpe com o alicate (aperte forte até travar)</li>
+          <li>Teste com o tester — os LEDs devem acender na mesma ordem nos dois lados</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Patch panel e organização</h2>
+      <div class="concept">
+        <h3>O que é</h3>
+        <p>O patch panel é o "quadro de distribuição" onde todos os cabos terminam. Facilita a organização e troca de conexões.</p>
+        <ul>
+          <li>Cabos de rede terminam no <strong>patch panel</strong> (lado estruturado)</li>
+          <li><strong>Patch cords</strong> (cabo curto) conectam o painel ao switch</li>
+          <li><strong>Keystone:</strong> o conector do painel que aceita RJ-45</li>
+          <li>Vantagem: se um cabo quebra, troca-se só o patch cord, não o cabeamento da parede</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Boas práticas de organização</h3>
+        <ul>
+          <li>Etiquete cada porta com o número da sala/cabo</li>
+          <li>Use velcro (não cable tie apertado) para agrupar cabos</li>
+          <li>Mantenha cabos de energia separados de cabos de rede (interferência)</li>
+          <li>Não exceder raio de curva do cabo</li>
+          <li>Documente o mapeamento: porta X → sala Y → switch Z</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Se você não tem alicate, grave um vídeo (ou desenhe) o passo a passo da crimpagem T568B.</li>
+        <li>Desenhe um diagrama de rede pequena: 1 roteador, 1 switch, 1 patch panel, 5 PCs. Marque onde cada cabo começa e termina.</li>
+        <li>Calcule: se o switch tem 24 portas e você tem 18 PCs, quantas portas sobram? Precisa de switch adicional?</li>
+        <li>Pesquise: qual a distância máxima do cabo Cat6 para 10 Gbps? (55 metros)</li>
+        <li>Por que cabos de energia e rede não devem passar juntos no mesmo rack?</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://www.youtube.com/results?search_query=como+crimpar+cabo+de+rede+rj45" target="_blank" rel="noopener">YouTube — Como crimpar cabo de rede RJ-45</a>
+      <a href="https://www.youtube.com/results?search_query=patch+panel+organiza%C3%A7%C3%A3o+de+rede" target="_blank" rel="noopener">YouTube — Patch panel e organização</a>
+      <a href="https://pt.wikipedia.org/wiki/Cabo_de_rede" target="_blank" rel="noopener">Wikipédia — Cabo de rede</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana1-dia3-4-cmd.html">← Anterior: CMD</a>
+      <a href="semana1-dia6-7-vlan-wifi.html">Próximo: VLAN e Wi-Fi →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 1 · Dia 5 · Cabeamento físico</p></footer>
+</body>
+</html>

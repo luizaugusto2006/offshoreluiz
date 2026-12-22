@@ -14,7 +14,7 @@
       <p class="lead">Foco no básico: registro profissional pelo caminho mais simples (CRT/CFT com o técnico em Telecomunicações) + plano de estudos completo para voltar à ativa.</p>
       <nav class="nav">
         <a href="#registro">Passo a passo CRT</a>
-        <a href="#estudos">Plano de estudos</a>
+        <a href="estudos/index.html">Plano de estudos completo →</a>
         <a href="#certificacoes">Certificações</a>
         <a href="#checklist">Checklist</a>
       </nav>
@@ -29,6 +29,55 @@
         <li><strong>Seu diferencial:</strong> Nível superior em Ciência da Computação fortalece o currículo para vagas de Analista/Infra/Redes, mas <strong>não exige conselho</strong> obrigatório.</li>
         <li><strong>CREA:</strong> só faz sentido se você for usar um diploma de nível superior/tecnólogo em área com atribuição no sistema CONFEA/CREA (ex.: tecnólogo/engenharia em Telecom). Para o objetivo básico, <strong>não é prioridade</strong>.</li>
       </ul>
+    </section>
+
+    <section class="card highlight" id="estudos-link">
+      <h2>📚 Plano de estudos completo (4 semanas)</h2>
+      <p>Cada tópico abaixo tem sua própria página com conteúdo detalhado, comandos, exercícios práticos e links externos.</p>
+      <div class="grid">
+        <div class="week">
+          <h3>Semana 1 — Redes</h3>
+          <ul>
+            <li><a href="estudos/semana1-dia1-2-ip.html">IP e Sub-redes</a></li>
+            <li><a href="estudos/semana1-dia3-4-cmd.html">CMD e PowerShell</a></li>
+            <li><a href="estudos/semana1-dia5-cabeamento.html">Cabeamento físico</a></li>
+            <li><a href="estudos/semana1-dia6-7-vlan-wifi.html">Switch, VLAN e Wi-Fi</a></li>
+          </ul>
+        </div>
+        <div class="week">
+          <h3>Semana 2 — Windows e suporte</h3>
+          <ul>
+            <li><a href="estudos/semana2-dia8-9-ad.html">Active Directory</a></li>
+            <li><a href="estudos/semana2-dia10-11-windows.html">Windows e periféricos</a></li>
+            <li><a href="estudos/semana2-dia12-hardware.html">Hardware</a></li>
+            <li><a href="estudos/semana2-dia13-racks-ups.html">Racks e energia</a></li>
+            <li><a href="estudos/semana2-dia14-telecom.html">Telecom offshore</a></li>
+          </ul>
+        </div>
+        <div class="week">
+          <h3>Semana 3 — Segurança e Linux</h3>
+          <ul>
+            <li><a href="estudos/semana3-dia15-itil.html">ITIL e chamados</a></li>
+            <li><a href="estudos/semana3-dia16-seguranca.html">Segurança básica</a></li>
+            <li><a href="estudos/semana3-dia17-rede-aplicada.html">Rede aplicada</a></li>
+            <li><a href="estudos/semana3-dia18-winserver.html">Windows Server</a></li>
+            <li><a href="estudos/semana3-dia19-linux.html">Linux básico</a></li>
+            <li><a href="estudos/semana3-dia20-revisao.html">Revisão geral</a></li>
+          </ul>
+        </div>
+        <div class="week">
+          <h3>Semana 4 — Empregabilidade</h3>
+          <ul>
+            <li><a href="estudos/semana4-dia21-cv.html">Atualizar CV</a></li>
+            <li><a href="estudos/semana4-dia22-linkedin.html">LinkedIn e vagas</a></li>
+            <li><a href="estudos/semana4-dia23-entrevista.html">Entrevista técnica</a></li>
+            <li><a href="estudos/semana4-dia24-nrs.html">NR-10 e NR-37</a></li>
+            <li><a href="estudos/semana4-dia25-simulado.html">Simulado prático</a></li>
+            <li><a href="estudos/semana4-dia26-28-lacunas.html">Lacunas e portfólio</a></li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:14px"><a href="estudos/index.html" style="font-weight:700;font-size:17px">→ Abrir o plano completo com navegação</a></p>
     </section>
 
     <section class="card" id="registro">
@@ -77,59 +126,6 @@
         <summary>Opcional: quando olhar para o CREA-RJ</summary>
         <p>Use o CREA-RJ apenas se tiver diploma de nível superior/tecnólogo com atribuição no CONFEA/CREA e quiser registro nessa categoria. Passos gerais: <a href="https://servicos-crea-rj.sitac.com.br/" target="_blank" rel="noopener">servicos-crea-rj.sitac.com.br</a> &rarr; cadastro &rarr; Registro Profissional &rarr; anexar diploma/histórico/documentos &rarr; pagar taxas &rarr; acompanhar análise. Para o objetivo básico de embarque em TI/Telecom, o CRT já atende o requisito de registro técnico.</p>
       </details>
-    </section>
-
-    <section class="card" id="estudos">
-      <h2>Plano de estudos completo (4 semanas + prática contínua)</h2>
-      <p class="muted">Rotina base: 1h30 a 2h por dia (5-6 dias/semana). Regra: 60% prática, 40% teoria. Anote erros e repita os labs.</p>
-
-      <div class="grid">
-        <div class="week">
-          <h3>Semana 1 — Redes e diagnóstico</h3>
-          <ul>
-            <li><strong>Dia 1-2 (IP/Sub-redes):</strong> IPv4, máscara (/24,/16), gateway, DNS, DHCP x IP fixo. <em>Prática:</em> configurar IP fixo no Windows e voltar para DHCP.</li>
-            <li><strong>Dia 3-4 (CMD/PowerShell):</strong> <code>ipconfig /all</code>, <code>/release</code>, <code>/renew</code>, <code>/flushdns</code>, <code>ping -t</code>, <code>tracert</code>, <code>nslookup</code>, <code>arp -a</code>, <code>netstat -ano</code>. <em>Prática:</em> diagnosticar "sem internet" em 5 passos.</li>
-            <li><strong>Dia 5 (Cabeamento físico):</strong> T568A/T568B, direto x crossover, Cat5e/Cat6, RJ-45, patch panel, keystone, teste de link. <em>Prática:</em> crimpar/revisar um cabo e testar continuidade.</li>
-            <li><strong>Dia 6-7 (Switch/VLAN/Wi-Fi):</strong> switch gerenciável, VLAN, porta access x trunk, SSID, 2.4/5GHz, canal, roaming básico. <em>Prática:</em> desenhar rede pequena (roteador-switch-AP-PCs) e mapear IPs.</li>
-          </ul>
-        </div>
-        <div class="week">
-          <h3>Semana 2 — Windows, AD e suporte</h3>
-          <ul>
-            <li><strong>Dia 8-9 (Active Directory):</strong> domínio x grupo de trabalho, ingressar PC no domínio, usuário/grupo, reset de senha, bloqueio, permissões NTFS x compartilhamento. <em>Prática:</em> simular AD em VM e criar usuários/grupos.</li>
-            <li><strong>Dia 10-11 (SO e periféricos):</strong> Windows 10/11, impressora em rede (IP/fila), drivers, backup PST/OneDrive, Gerenciador de Tarefas, Event Viewer, <code>gpupdate /force</code>, <code>sfc /scannow</code>. <em>Prática:</em> instalar impressora por IP e mapear pasta.</li>
-            <li><strong>Dia 12 (Hardware):</strong> diagnóstico de RAM/SSD/fonte/superaquecimento, BIOS/boot, troca segura de componentes, checklist de manutenção. <em>Prática:</em> montar checklist de diagnóstico de um PC que não liga.</li>
-            <li><strong>Dia 13 (Racks e energia):</strong> organização de rack, patch cords, PDU, nobreak/UPS, aterramento básico, leitura de alarmes. <em>Prática:</em> desenhar rack com switch, patch panel, servidor e UPS.</li>
-            <li><strong>Dia 14 (Telecom offshore):</strong> noções de VSAT, VoIP/SIP, CFTV IP, rádios VHF/UHF, latência/links. <em>Prática:</em> fluxograma de chamada VoIP e checklist de link satelital degradado.</li>
-          </ul>
-        </div>
-        <div class="week">
-          <h3>Semana 3 — Segurança, ITIL e rotina offshore</h3>
-          <ul>
-            <li><strong>Dia 15 (ITIL/chamados):</strong> incidente x requisição, prioridade/impacto, SLA, registro de chamado, escalonamento, handover de turno. <em>Prática:</em> abrir 3 tickets fictícios completos.</li>
-            <li><strong>Dia 16 (Segurança básica):</strong> antivírus/EDR, MFA, política de senha, phishing, least privilege, backup 3-2-1. <em>Prática:</em> checklist de hardening básico de estação.</li>
-            <li><strong>Dia 17 (Rede aplicada):</strong> roteamento básico, NAT, DNS interno/externo, perda de pacote, jitter. <em>Prática:</em> laboratório no Packet Tracer com 2 redes e roteador.</li>
-            <li><strong>Dia 18 (Windows Server/serviços):</strong> DHCP, DNS, file server, compartilhamento, logs. <em>Prática:</em> VM com Windows Server avaliando papéis.</li>
-            <li><strong>Dia 19 (Linux básico útil):</strong> navegação, permissões, <code>ip a</code>, <code>ping</code>, <code>ss</code>, <code>tail</code>, serviços. <em>Prática:</em> checar rede e logs numa VM Linux.</li>
-            <li><strong>Dia 20 (Revisão geral):</strong> simuladão de troubleshooting ponta a ponta (físico &rarr; rede &rarr; SO &rarr; aplicação).</li>
-          </ul>
-        </div>
-        <div class="week">
-          <h3>Semana 4 — Empregabilidade e simulação de campo</h3>
-          <ul>
-            <li><strong>Dia 21:</strong> Atualizar CV com Técnico Telecom + Sup. CC + foco Field Service/Infra/Telecom Offshore.</li>
-            <li><strong>Dia 22:</strong> LinkedIn/Gupy/Vagas.com: perfil, palavras-chave (Field Service, NOC, Offshore, Telecom, VSAT, Redes, Windows).</li>
-            <li><strong>Dia 23:</strong> Roteiro de entrevista: "conte um incidente que você resolveu" (use método STAR).</li>
-            <li><strong>Dia 24:</strong> Revisar NR-10/NR-37 (escopo e conceitos) e segurança operacional em plataforma.</li>
-            <li><strong>Dia 25:</strong> Simulado prático: PC sem rede, impressora offline, usuário bloqueado no AD, link VoIP ruim.</li>
-            <li><strong>Dia 26-28:</strong> Lacunas pessoais + refazer os labs mais fracos + montar portfólio simples (este site + anotações de labs).</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="note">
-        <strong>Recursos gratuitos:</strong> Cisco Networking Academy (Networking Basics, Computer Hardware Basics, Packet Tracer), Microsoft Learn (Windows/AD/Security), Fundação Bradesco (redes/segurança). 
-      </div>
     </section>
 
     <section class="card" id="certificacoes">

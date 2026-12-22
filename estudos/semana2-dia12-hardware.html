@@ -1,0 +1,139 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 12: Hardware | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 2 · Dia 12</p>
+      <h1>Hardware e diagnóstico</h1>
+      <p class="lead">Identificação e diagnóstico de componentes: RAM, SSD, fonte, superaquecimento. Diagnóstico de PC que não liga.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana2-dia10-11-windows.html">← Anterior: Windows</a>
+      <a href="semana2-dia13-racks-ups.html">Próximo: Racks e energia →</a>
+    </div>
+
+    <section class="card">
+      <h2>Componentes principais</h2>
+      <table>
+        <thead><tr><th>Componente</th><th>Função</th><th>Sintoma de falha</th></tr></thead>
+        <tbody>
+          <tr><td><strong>RAM</strong></td><td>Memória volátil (dados em uso)</td><td>Blue screen, travamentos, apps fechando sozinhos</td></tr>
+          <tr><td><strong>SSD/HDD</strong></td><td>Armazenamento</td><td>Boot lento, erros, "disk boot failure"</td></tr>
+          <tr><td><strong>Fonte (PSU)</strong></td><td>Energia para todos componentes</td><td>PC não liga, desliga sozinho, zumbido</td></tr>
+          <tr><td><strong>Placa-mãe</strong></td><td>Conecta tudo</td><td>Não POST, LEDs de erro, sem vídeo</td></tr>
+          <tr><td><strong>Processador</strong></td><td>Processamento</td><td>Superaquecimento, throttling, falhas</td></tr>
+          <tr><td><strong>GPU</strong></td><td>Vídeo/gráficos</td><td>Sem imagem, artefatos, driver crash</td></tr>
+          <tr><td><strong>Cooler</strong></td><td>Refrigeração</td><td>Temperatura alta, ruído, shutdown térmico</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Diagnóstico de "PC não liga"</h2>
+      <div class="practice">
+        <h3>Checklist de diagnóstico (nesta ordem)</h3>
+        <ol>
+          <li><strong>Energia:</strong> tomada OK? Cabo OK? Fonte ligada (se tiver botão)? Testar com multímetro ou trocar cabo.</li>
+          <li><strong>LEDs da placa-mãe:</strong> LED de power acende? LEDs de debug (DRAM, VGA, BOOT, CPU)? Consultar manual.</li>
+          <li><strong>Fonte:</strong> testar com "paperclip test" (jumper 24-pin) ou trocar por outra. Sintoma: ventoinha não gira.</li>
+          <li><strong>RAM:</strong> limpar contatos (borracha), trocar slot, testar uma vez só cada pente.</li>
+          <li><strong>GPU:</strong> verificar se está encaixada, cabo de vídeo no lugar, tentar onboard se tiver.</li>
+          <li><strong>CPU:</strong> verificar se está encaixada, cooler conectado, pasta térmica OK.</li>
+          <li><strong>CMOS:</strong> limpar (jumper CLR_CMOS ou remover bateria 5 min).</li>
+          <li><strong>Minimal boot:</strong> desconectar tudo exceto CPU, 1 RAM, GPU. Ligar. Vai aos poucos adicionando.</li>
+        </ol>
+      </div>
+      <div class="tip-box">
+        <strong>Regra de ouro:</strong> comece pelo mais simples (energia, cabos) antes de trocar componentes. Anote tudo que testou.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Diagnóstico de superaquecimento</h2>
+      <div class="cmd-block">
+<span class="comment"># PowerShell — verificar temperaturas (requer módulo externo ou sensor)</span>
+<span class="comment"># Usar HWMonitor, CoreTemp ou OpenHardwareMonitor (GUI)</span>
+
+<span class="comment"># Verificar se cooler está girando (físico)</span>
+<span class="comment"># Verificar pasta térmica (trocar a cada 2-3 anos)</span>
+
+<span class="comment"># Monitorar processos que usam muita CPU</span>
+<span class="highlight-cmd">Get-Process</span> | Sort-Object CPU -Descending | Select-Object -First 5 Name, CPU
+
+<span class="comment"># Verificar logs de shutdown térmico</span>
+<span class="highlight-cmd">Get-WinEvent</span> -FilterHashtable @{LogName='System'; ID=41} -MaxEvents 5  <span class="comment"># Kernel-Power = desligamento inesperado</span>
+      </div>
+      <div class="concept">
+        <h3>Temperaturas normais (referência)</h3>
+        <ul>
+          <li><strong>CPU idle:</strong> 30-45°C</li>
+          <li><strong>CPU carga:</strong> 60-85°C (máx recomendado: 95°C)</li>
+          <li><strong>GPU idle:</strong> 30-40°C</li>
+          <li><strong>GPU carga:</strong> 65-85°C (máx: 90-95°C)</li>
+          <li><strong>SSD:</strong> 30-50°C (máx: 70°C)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>SSD vs HDD</h2>
+      <table>
+        <thead><tr><th>Aspecto</th><th>SSD (Solid State)</th><th>HDD (Disco Mecânico)</th></tr></thead>
+        <tbody>
+          <tr><td>Velocidade leitura</td><td>500-7000 MB/s (NVMe)</td><td>80-160 MB/s</td></tr>
+          <tr><td>Resistência</td><td>Sem partes móveis, resistente a choque</td><td>Partes móveis, sensível a impacto</td></tr>
+          <tr><td>Ruído</td><td>Silencioso</td><td>Zumbido do disco</td></tr>
+          <tr><td>Preço/GB</td><td>Mais caro</td><td>Mais barato</td></tr>
+          <tr><td>Durabilidade</td><td>Ciclos de escrita limitados (TBW)</td><td>Desgaste mecânico</td></tr>
+          <tr><td>Uso offshore</td><td>Servidor, workstation (recomendado)</td><td>Armazenamento secundário/barato</td></tr>
+        </tbody>
+      </table>
+      <div class="cmd-block">
+<span class="comment"># Verificar saúde do SSD (PowerShell)</span>
+<span class="highlight-cmd">Get-PhysicalDisk</span> | Select FriendlyName, MediaType, HealthStatus, Size
+
+<span class="comment"># Ver SMART do disco</span>
+<span class="highlight-cmd">Get-StorageReliabilityCounter</span> -DeviceId C
+
+<span class="comment"># Desfragmentar (SÓ para HDD, NUNCA para SSD)</span>
+<span class="highlight-cmd">Defrag</span> C: /O     <span class="comment"># Otimizar (SSH faz TRIM automaticamente)</span>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Abra o Gerenciador de Tarefas → Desempenho. Anote: CPU, RAM, Disco, GPU (uso e modelo).</li>
+        <li>Escreva (em texto) o checklist completo de "PC não liga" com pelo menos 8 itens.</li>
+        <li>Pesquise o modelo da sua placa-mãe e encontre o manual (para saber LEDs de debug).</li>
+        <li>Instale o HWMonitor ou CoreTemp e anote as temperaturas do seu PC (idle e sob carga).</li>
+        <li>Se tiver HDD: rode <code>wmic diskdrive get status</code>. Se status = "OK", disco saudável.</li>
+        <li>Simule: um PC está desligando sozinho. Liste 4 causas possíveis e como diagnosticar cada uma.</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://www.youtube.com/results?search_query=diagn%C3%B3stico+pc+n%C3%A3o+liga+passo+a+passo" target="_blank" rel="noopener">YouTube — Diagnóstico PC não liga</a>
+      <a href="https://www.youtube.com/results?search_query=pc+superaquecendo+como+resolver" target="_blank" rel="noopener">YouTube — PC superaquecendo</a>
+      <a href="https://www.hwinfo.com/" target="_blank" rel="noopener">HWiNFO — Monitor de temperaturas</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana2-dia10-11-windows.html">← Anterior: Windows</a>
+      <a href="semana2-dia13-racks-ups.html">Próximo: Racks e energia →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 2 · Dia 12 · Hardware</p></footer>
+</body>
+</html>

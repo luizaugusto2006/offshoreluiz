@@ -1,0 +1,163 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 19: Linux básico | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 3 · Dia 19</p>
+      <h1>Linux básico para suporte</h1>
+      <p class="lead">Navegação, permissões, comandos de rede e leitura de logs. Muitos servidores e equipamentos rodam em Linux — inclusive em offshore.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana3-dia18-winserver.html">← Anterior: Windows Server</a>
+      <a href="semana3-dia20-revisao.html">Próximo: Revisão geral →</a>
+    </div>
+
+    <section class="card">
+      <h2>Navegação no terminal</h2>
+      <div class="cmd-block">
+<span class="comment"># === NAVEGAÇÃO ===</span>
+<span class="highlight-cmd">pwd</span>                          <span class="comment"># Diretório atual</span>
+<span class="highlight-cmd">ls</span>                           <span class="comment"># Listar arquivos</span>
+<span class="highlight-cmd">ls -la</span>                       <span class="comment"># Listar tudo com detalhes (ocultos, permissões)</span>
+<span class="highlight-cmd">cd /home</span>                     <span class="comment"># Mudar de diretório</span>
+<span class="highlight-cmd">cd ..</span>                        <span class="comment"># Voltar um nível</span>
+<span class="highlight-cmd">cd -</span>                         <span class="comment"># Voltar ao diretório anterior</span>
+<span class="highlight-cmd">mkdir projetos</span>               <span class="comment"># Criar diretório</span>
+<span class="highlight-cmd">touch arquivo.txt</span>            <span class="comment"># Criar arquivo vazio</span>
+<span class="highlight-cmd">rm arquivo.txt</span>               <span class="comment"># Deletar arquivo</span>
+<span class="highlight-cmd">rm -rf pasta/</span>                <span class="comment"># Deletar pasta (CUIDADO!)</span>
+<span class="highlight-cmd">cp origem.txt destino/</span>      <span class="comment"># Copiar</span>
+<span class="highlight-cmd">mv origem.txt destino/</span>      <span class="comment"># Mover ou renomear</span>
+<span class="highlight-cmd">cat arquivo.txt</span>              <span class="comment"># Ver conteúdo</span>
+<span class="highlight-cmd">less arquivo.txt</span>             <span class="comment"># Ver conteúdo (paginado, q para sair)</span>
+<span class="highlight-cmd">nano arquivo.txt</span>             <span class="comment"># Editor de texto simples</span>
+
+<span class="comment"># === BUSCA ===</span>
+<span class="highlight-cmd">find / -name "*.conf"</span>        <span class="comment"># Buscar arquivos por nome</span>
+<span class="highlight-cmd">grep -r "erro" /var/log</span>     <span class="comment"># Buscar texto em arquivos</span>
+<span class="highlight-cmd">which python3</span>                <span class="comment"># Onde está o comando</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Permissões de arquivos</h2>
+      <div class="concept">
+        <h3>Estrutura de permissões</h3>
+        <div class="cmd-block">
+$ ls -la
+-rw-r--r--  1 usuario  grupo  1024  arquivo.txt
+│││ │││ │││
+│││ │││ └┴┴── Outros (o)
+│││ └┴┴────── Grupo (g)
+└┴┴────────── Dono (u)
+
+r = read (ler)   = 4
+w = write (escrever) = 2
+x = execute (executar) = 1
+
+Exemplo: rwxr-xr-- = 754
+  Dono: 7 (rwx)  Grupo: 5 (r-x)  Outros: 4 (r--)
+        </div>
+      </div>
+
+      <div class="cmd-block">
+<span class="highlight-cmd">chmod 755 script.sh</span>          <span class="comment"># Dono: rwx, Grupo: r-x, Outros: r-x</span>
+<span class="highlight-cmd">chmod 644 arquivo.txt</span>        <span class="comment"># Dono: rw-, Grupo: r--, Outros: r--</span>
+<span class="highlight-cmd">chmod +x script.sh</span>           <span class="comment"># Tornar executável</span>
+<span class="highlight-cmd">chown usuario:grupo arquivo</span>  <span class="comment"># Trocar dono e grupo</span>
+<span class="highlight-cmd">chgrp grupo arquivo</span>          <span class="comment"># Trocar só o grupo</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Rede no Linux</h2>
+      <div class="cmd-block">
+<span class="comment"># === INFORMAÇÕES DE REDE ===</span>
+<span class="highlight-cmd">ip a</span>                         <span class="comment"># Endereços IP (substituto do ifconfig)</span>
+<span class="highlight-cmd">ip r</span>                         <span class="comment"># Tabela de rotas</span>
+<span class="highlight-cmd">ip -s link</span>                   <span class="comment"># Estatísticas das interfaces</span>
+
+<span class="comment"># === CONECTIVIDADE ===</span>
+<span class="highlight-cmd">ping -c 4 8.8.8.8</span>            <span class="comment"># Ping (4 pacotes, -c = count)</span>
+<span class="highlight-cmd">traceroute google.com</span>        <span class="comment"># Rastrear rota</span>
+<span class="highlight-cmd">dig google.com</span>               <span class="comment"># Consulta DNS (mais detalhado que nslookup)</span>
+<span class="highlight-cmd">nslookup google.com</span>          <span class="comment"># Consulta DNS</span>
+
+<span class="comment"># === PORTAS E CONEXÕES ===</span>
+<span class="highlight-cmd">ss -tlnp</span>                     <span class="comment"># Portas em escuta (TCP, com processo)</span>
+<span class="highlight-cmd">ss -ulnp</span>                     <span class="comment"># Portas em escuta (UDP)</span>
+<span class="highlight-cmd">netstat -tlnp</span>                <span class="comment"># Alternativa ao ss</span>
+
+<span class="comment"># === DNS ===</span>
+<span class="highlight-cmd">cat /etc/resolv.conf</span>         <span class="comment"># Servidores DNS configurados</span>
+<span class="highlight-cmd">cat /etc/hosts</span>               <span class="comment"># Mapeamento local de nomes</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Logs e serviços</h2>
+      <div class="cmd-block">
+<span class="comment"># === LOGS ===</span>
+<span class="highlight-cmd">journalctl -xe</span>               <span class="comment"># Logs do systemd (últimos eventos)</span>
+<span class="highlight-cmd">journalctl -u ssh</span>            <span class="comment"># Logs do serviço SSH</span>
+<span class="highlight-cmd">tail -f /var/log/syslog</span>      <span class="comment"># Acompanhar log em tempo real</span>
+<span class="highlight-cmd">tail -n 100 /var/log/auth.log</span> <span class="comment"># Últimas 100 linhas de autenticação</span>
+<span class="highlight-cmd">grep "error" /var/log/syslog</span>  <span class="comment"># Buscar erros no log</span>
+
+<span class="comment"># === SERVIÇOS ===</span>
+<span class="highlight-cmd">systemctl status ssh</span>         <span class="comment"># Status do serviço SSH</span>
+<span class="highlight-cmd">systemctl start ssh</span>          <span class="comment"># Iniciar</span>
+<span class="highlight-cmd">systemctl stop ssh</span>           <span class="comment"># Parar</span>
+<span class="highlight-cmd">systemctl restart ssh</span>        <span class="comment"># Reiniciar</span>
+<span class="highlight-cmd">systemctl enable ssh</span>         <span class="comment"># Habilitar no boot</span>
+<span class="highlight-cmd">systemctl list-units --type=service --state=running</span>  <span class="comment"># Serviços rodando</span>
+
+<span class="comment"># === PACOTES ===</span>
+<span class="highlight-cmd">apt update</span>                   <span class="comment"># Atualizar lista de pacotes (Debian/Ubuntu)</span>
+<span class="highlight-cmd">apt upgrade</span>                  <span class="comment"># Atualizar pacotes instalados</span>
+<span class="highlight-cmd">apt install nginx</span>            <span class="comment"># Instalar pacote</span>
+<span class="highlight-cmd">apt remove nginx</span>             <span class="comment"># Remover pacote</span>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Instale uma VM Linux (Ubuntu Desktop ou Server) no VirtualBox (grátis).</li>
+        <li>Navegue pelo terminal: crie uma estrutura de pastas <code>/home/user/projetos/2026</code>.</li>
+        <li>Crie um script bash simples (<code>#!/bin/bash\necho "Olá"\ndate</code>) e torne executável.</li>
+        <li>Verifique as permissões: <code>ls -la</code>. O que significa <code>-rwxr-xr-x</code>? (755)</li>
+        <li>Verifique a rede: <code>ip a</code>, <code>ip r</code>, <code>ping -c 4 8.8.8.8</code>.</li>
+        <li>Veja os logs: <code>journalctl -xe</code> e <code>tail -f /var/log/syslog</code>.</li>
+        <li>Verifique os serviços: <code>systemctl status ssh</code>. Está ativo?</li>
+        <li>Instale um pacote: <code>apt install htop</code> e use-o para monitorar processos.</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://linuxjourney.com/" target="_blank" rel="noopener">Linux Journey — Tutorial interativo (inglês, muito bom)</a>
+      <a href="https://www.youtube.com/results?search_query=linux+para+iniciantes+curso+completo" target="_blank" rel="noopener">YouTube — Linux para iniciantes</a>
+      <a href="https://explainshell.com/" target="_blank" rel="noopener">ExplainShell — Cole um comando e ele explica</a>
+      <a href="https://ss64.com/bash/" target="_blank" rel="noopener">SS64 — Referência de comandos Bash</a>
+      <a href="https://www.vivaolinux.com.br/" target="_blank" rel="noopener">VivaLinux — Fórum brasileiro de Linux</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana3-dia18-winserver.html">← Anterior: Windows Server</a>
+      <a href="semana3-dia20-revisao.html">Próximo: Revisão geral →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 3 · Dia 19 · Linux básico</p></footer>
+</body>
+</html>

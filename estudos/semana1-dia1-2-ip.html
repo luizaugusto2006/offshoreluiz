@@ -1,0 +1,148 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dias 1-2: IP e Sub-redes | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 1 · Dias 1-2</p>
+      <h1>IP e Sub-redes</h1>
+      <p class="lead">Fundamentos de endereçamento IPv4, máscara de sub-rede, gateway, DNS e a diferença entre DHCP e IP fixo. É a base de tudo em redes.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="lesson-nav">
+      <span class="back">Início do plano</span>
+      <a href="semana1-dia3-4-cmd.html">Próximo: CMD e PowerShell →</a>
+    </div>
+
+    <section class="card">
+      <h2>O que é um endereço IP?</h2>
+      <div class="concept">
+        <h3>Conceito fundamental</h3>
+        <p>Um endereço IP é como um "CEP" para dispositivos em uma rede. Ele identifica um host e permite que pacotes cheguem ao destino correto.</p>
+        <ul>
+          <li><strong>IPv4:</strong> 4 números separados por ponto (ex: <code>192.168.1.100</code>) — 32 bits, ~4 bilhões de combinações</li>
+          <li><strong>IPv6:</strong> 8 grupos hexadecimais (ex: <code>fe80::1</code>) — 128 bits, espaço praticamente infinito</li>
+          <li><strong>Classe A-E:</strong> antigas, ainda usadas para entender faixas (A: 1-126, B: 128-191, C: 192-223, D: multicast, E: reservado)</li>
+          <li><strong>IP público:</strong> roteável na internet (atribuído por seu ISP)</li>
+          <li><strong>IP privado:</strong> uso interno (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Máscara de sub-rede (Subnet Mask)</h3>
+        <p>A máscara define quantos bits do IP são da <strong>rede</strong> e quantos são do <strong>host</strong>. Sem ela, o dispositivo não sabe onde termina a rede e começa o host.</p>
+        <ul>
+          <li><code>255.255.255.0</code> = <code>/24</code> → 254 hosts (192.168.1.1 a 192.168.1.254)</li>
+          <li><code>255.255.0.0</code> = <code>/16</code> → 65.534 hosts</li>
+          <li><code>255.0.0.0</code> = <code>/8</code> → ~16 milhões de hosts</li>
+          <li><code>255.255.255.128</code> = <code>/25</code> → 126 hosts</li>
+          <li><code>255.255.255.240</code> = <code>/28</code> → 14 hosts</li>
+        </ul>
+        <div class="tip-box">
+          <strong>Macete:</strong> Cada "255" equivale a 8 bits. Então /24 = 3×8 = 24 bits para rede = 3 primeiros octetos. O que sobra é host.
+        </div>
+      </div>
+
+      <div class="concept">
+        <h3>Gateway padrão</h3>
+        <p>O gateway é o "porteiro" da rede local. É o roteador que encaminha tráfego para <strong>fora da rede local</strong> (para a internet ou outras redes).</p>
+        <ul>
+          <li>Ex: <code>192.168.1.1</code> (geralmente o roteador)</li>
+          <li>Sem gateway configurado, o PC só fala com a rede local</li>
+          <li>Com IP errado, você acessa a rede local mas <strong>não</strong> a internet</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>DNS (Domain Name System)</h3>
+        <p>O DNS traduz nomes (<code>google.com</code>) em endereços IP (<code>142.250.185.78</code>). Sem DNS, você precisaria digitar o IP de cada site.</p>
+        <ul>
+          <li>DNS do Google: <code>8.8.8.8</code> e <code>8.8.4.4</code></li>
+          <li>DNS Cloudflare: <code>1.1.1.1</code> e <code>1.0.0.1</code></li>
+          <li>DNS da Operadora: geralmente automático (DHCP)</li>
+          <li><strong>Sintoma de DNS ruim:</strong> site não abre por nome, mas abre por IP</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>DHCP vs IP Fixo</h3>
+        <table>
+          <thead><tr><th>Aspecto</th><th>DHCP</th><th>IP Fixo (Estático)</th></tr></thead>
+          <tbody>
+            <tr><td>Como funciona</td><td>Servidor DHCP atribui IP automaticamente</td><td>IP digitado manualmente no equipamento</td></tr>
+            <tr><td>Uso</td><td>Celular, notebook, IoT, rede geral</td><td>Servidor, impressora, equipamento de rede, câmera</td></tr>
+            <tr><td>Vantagem</td><td>Conveniente, sem conflito manual</td><td>Sempre o mesmo IP (importante para servidores)</td></tr>
+            <tr><td>Problema</td><td>IP pode mudar (conflitos, indisponibilidade)</td><td>Risco de IP duplicado se mal configurado</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Como configurar IP fixo no Windows</h2>
+      <div class="cmd-block">
+<span class="comment"># Via PowerShell (como administrador)</span>
+<span class="highlight-cmd">Get-NetIPAddress</span>                          <span class="comment"># Ver IPs atuais</span>
+<span class="highlight-cmd">Get-NetIPInterface</span>                        <span class="comment"># Ver interfaces de rede</span>
+
+<span class="comment"># Definir IP fixo na interface "Ethernet" (exemplo)</span>
+<span class="highlight-cmd">New-NetIPAddress</span> -InterfaceAlias "Ethernet" -IPAddress 192.168.1.100 -PrefixLength 24 -DefaultGateway 192.168.1.1
+
+<span class="comment"># Definir DNS</span>
+<span class="highlight-cmd">Set-DnsClientServerAddress</span> -InterfaceAlias "Ethernet" -ServerAddresses ("8.8.8.8","8.8.4.4")
+
+<span class="comment"># Voltar para DHCP</span>
+<span class="highlight-cmd">Remove-NetIPAddress</span> -InterfaceAlias "Ethernet" -Confirm:$false
+<span class="highlight-cmd">Set-NetIPInterface</span> -InterfaceAlias "Ethernet" -Dhcp Enabled
+<span class="highlight-cmd">Set-DnsClientServerAddress</span> -InterfaceAlias "Ethernet" -ResetServerAddresses
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Via interface gráfica (GUI)</span>
+<span class="comment"># 1. Win+R → ncpa.cpl → Enter</span>
+<span class="comment"># 2. Clique direito na conexão → Propriedades</span>
+<span class="comment"># 3. IPv4 → Propriedades</span>
+<span class="comment"># 4. "Usar o seguinte endereço IP" → digitar IP, máscara, gateway</span>
+<span class="comment"># 5. "Usar o seguinte endereço DNS" → digitar 8.8.8.8 / 8.8.4.4</span>
+<span class="comment"># 6. OK → Fechar</span>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos (faça agora)</h3>
+      <ol>
+        <li>Abra o PowerShell e rode <code>Get-NetIPAddress</code>. Anote seu IP, máscara e gateway.</li>
+        <li>Configure um IP fixo diferente (ex: <code>192.168.1.200/24</code>, gateway <code>192.168.1.1</code>). Teste: funciona a internet? Por quê?</li>
+        <li>Voltou para DHCP. Agora mude o DNS para <code>1.1.1.1</code> e teste <code>nslookup google.com</code>.</li>
+        <li>Calcule: quantos hosts cabem em <code>172.16.0.0/20</code>? (Resposta: 4.094)</li>
+        <li>Calcule: quantos hosts cabem em <code>192.168.100.0/26</code>? (Resposta: 62)</li>
+        <li>Se dois PCs têm <code>192.168.1.50</code>, o que acontece? (Resposta: conflito de IP — nenhum funciona direito)</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://pt.wikipedia.org/wiki/Endere%C3%A7amento_IP" target="_blank" rel="noopener">Wikipédia — Endereçamento IP</a>
+      <a href="https://www.youtube.com/results?search_query=ip+sub-rede+m%C3%A1scara+curso+redes" target="_blank" rel="noopener">YouTube — "IP sub-rede máscara" (escolha um curso completo)</a>
+      <a href="https://subnetting.net/" target="_blank" rel="noopener">Subnetting.net — Treino de sub-redes (em inglês, muito bom)</a>
+      <a href="https://www.youtube.com/results?search_query=subnetting+pr%C3%A1tico+exerc%C3%ADcios" target="_blank" rel="noopener">YouTube — Exercícios práticos de subnetting</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="index.html">← Plano de estudos</a>
+      <a href="semana1-dia3-4-cmd.html">Próximo: CMD e PowerShell →</a>
+    </div>
+  </main>
+
+  <footer class="wrap footer"><p>Semana 1 · Dias 1-2 · IP e Sub-redes</p></footer>
+</body>
+</html>

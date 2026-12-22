@@ -1,0 +1,158 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dias 10-11: Windows e periféricos | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 2 · Dias 10-11</p>
+      <h1>Windows e periféricos</h1>
+      <p class="lead">Suporte a Windows 10/11, impressoras em rede, backup, gerenciamento de eventos e manutenção básica.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana2-dia8-9-ad.html">← Anterior: Active Directory</a>
+      <a href="semana2-dia12-hardware.html">Próximo: Hardware →</a>
+    </div>
+
+    <section class="card">
+      <h2>Impressoras em rede</h2>
+      <div class="cmd-block">
+<span class="comment"># Adicionar impressora por IP (PowerShell)</span>
+<span class="highlight-cmd">Add-Printer</span> -Name "Recepcao" -DriverName "HP LaserJet P3015" -PortName "192.168.1.50"
+
+<span class="comment"># Adicionar impressora TCP/IP manualmente (GUI)</span>
+<span class="comment"># Configurar Impressoras → Adicionar impressora → "A impressora que eu quero não está na lista" → Adicionar impressora usando endereço IP</span>
+
+<span class="comment"># Listar impressoras</span>
+<span class="highlight-cmd">Get-Printer</span>
+
+<span class="comment"># Testar impressão (PowerShell)</span>
+<span class="highlight-cmd">Get-PrintJob</span> -PrinterName "Recepcao"    <span class="comment"># Ver fila de impressão</span>
+<span class="highlight-cmd">Remove-PrintJob</span> -PrinterName "Recepcao" -ID 1  <span class="comment"># Cancelar job travado</span>
+
+<span class="comment"># Compartilhar impressora entre PCs (via servidor)</span>
+<span class="highlight-cmd">Get-Printer</span> | Set-Printer -Shared $true
+      </div>
+      <div class="tip-box">
+        <strong>Sintomas comuns:</strong> Impressão em fila = verificar se o driver está instalado, se a impressora está online e se o spooler está rodando (<code>Restart-Service Spooler</code>).
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Backup e restauração</h2>
+      <div class="concept">
+        <h3>Tipos de backup</h3>
+        <ul>
+          <li><strong>Full:</strong> copia tudo (demora mais, restaura rápido)</li>
+          <li><strong>Incremental:</strong> só o que mudou desde o último backup (rápido)</li>
+          <li><strong>Differential:</strong> tudo que mudou desde o último full</li>
+          <li><strong>Regra 3-2-1:</strong> 3 cópias, 2 meios diferentes, 1 offsite/nuvem</li>
+        </ul>
+      </div>
+      <div class="cmd-block">
+<span class="comment"># Backup de pasta do usuário (PowerShell)</span>
+<span class="highlight-cmd">robocopy</span> "C:\Users\jsilva\Documents" "D:\Backup\Documents" /E /R:1 /W:1 /LOG+:D:\Backup\log.txt
+<span class="comment"># /E = subpastas, /R:1 = 1 tentativa, /W:1 = espera 1s, /LOG+ = adiciona ao log</span>
+
+<span class="comment"># Backup de PST do Outlook</span>
+<span class="comment"># Localizar: C:\Users\jsilva\Documents\Outlook Files\backup.pst</span>
+<span class="comment"># Copiar para OneDrive ou pasta de rede</span>
+
+<span class="comment"># Verificar espaço em disco</span>
+<span class="highlight-cmd">Get-PSDrive</span> C, D
+
+<span class="comment"># Limpar arquivos temporários</span>
+<span class="highlight-cmd">Remove-Item</span> -Path "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Event Viewer e diagnóstico</h2>
+      <div class="cmd-block">
+<span class="comment"># PowerShell — buscar erros recentes</span>
+<span class="highlight-cmd">Get-EventLog</span> -LogName System -EntryType Error -Newest 20 | Format-Table TimeGenerated, Source, Message -AutoSize
+
+<span class="comment"># Logs específicos do AD (em Domain Controller)</span>
+<span class="highlight-cmd">Get-WinEvent</span> -FilterHashtable @{LogName='Security'; ID=4625} -MaxEvents 10  <span class="comment"># Falhas de login</span>
+<span class="highlight-cmd">Get-WinEvent</span> -FilterHashtable @{LogName='Security'; ID=4624} -MaxEvents 10  <span class="comment"># Logins bem-sucedidos</span>
+<span class="highlight-cmd">Get-WinEvent</span> -FilterHashtable @{LogName='Security'; ID=4740} -MaxEvents 10  <span class="comment"># Contas bloqueadas</span>
+
+<span class="comment"># Event Viewer GUI</span>
+<span class="comment"># Win+R → eventvwr.msc → Windows Logs → System/Security/Application</span>
+<span class="comment"># Filtrar por nível: Error, Critical, Warning</span>
+      </div>
+      <div class="concept">
+        <h3>Códigos de erro comuns</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td>4624</td><td>Login bem-sucedido</td></tr>
+            <tr><td>4625</td><td>Login falhou (senha errada? conta bloqueada?)</td></tr>
+            <tr><td>4740</td><td>Conta bloqueada (muitas tentativas erradas)</td></tr>
+            <tr><td>4776</td><td>Tentativa de autenticação NTLM</td></tr>
+            <tr><td>4013</td><td>Domínio não encontrado (DNS do AD?)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Manutenção e otimização</h2>
+      <div class="cmd-block">
+<span class="comment"># Atualizar GPO (aplicar políticas do domínio)</span>
+<span class="highlight-cmd">gpupdate /force</span>
+
+<span class="comment"># Verificar integridade dos arquivos do sistema</span>
+<span class="highlight-cmd">sfc /scannow</span>
+
+<span class="comment"># Verificar disco com erros</span>
+<span class="highlight-cmd">chkdsk C: /f /r</span>     <span class="comment"># /f = corrige erros, /r = localiza setores ruins</span>
+
+<span class="comment"># Limpar disco</span>
+<span class="highlight-cmd">cleanmgr /d C:</span>       <span class="comment"># Limpeza de disco do Windows</span>
+
+<span class="comment"># Reiniciar serviços essenciais</span>
+<span class="highlight-cmd">Restart-Service</span> Spooler           <span class="comment"># Impressão</span>
+<span class="highlight-cmd">Restart-Service</span> LanmanServer      <span class="comment"># Compartilhamento</span>
+<span class="highlight-cmd">Restart-Service</span> Dnscache          <span class="comment"># Cache DNS</span>
+
+<span class="comment"># Ver processos que usam mais CPU/RAM</span>
+<span class="highlight-cmd">Get-Process</span> | Sort-Object CPU -Descending | Select-Object -First 10 Name, CPU, WorkingSet
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Adicione uma impressora de rede por IP (use qualquer IP imaginário se não tiver uma real).</li>
+        <li>Abra o Event Viewer e filtre erros do último dia. Identifique 3 erros diferentes.</li>
+        <li>Rode <code>gpupdate /force</code> e verifique se há políticas sendo aplicadas.</li>
+        <li>Crie um script PowerShell que faça backup da pasta Documents para um pendrive (robocopy).</li>
+        <li>Simule: usuário diz "impressão não sai". Escreva o checklist de diagnóstico (spooler, driver, fila, rede).</li>
+        <li>Rode <code>sfc /scannow</code> e veja o resultado.</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/" target="_blank" rel="noopener">Microsoft Docs — Comandos do Windows</a>
+      <a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/windows-event-log/" target="_blank" rel="noopener">Microsoft Docs — Windows Event Log</a>
+      <a href="https://www.youtube.com/results?search_query=adicionar+impressora+rede+ip+windows" target="_blank" rel="noopener">YouTube — Impressora em rede por IP</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana2-dia8-9-ad.html">← Anterior: Active Directory</a>
+      <a href="semana2-dia12-hardware.html">Próximo: Hardware →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 2 · Dias 10-11 · Windows e periféricos</p></footer>
+</body>
+</html>

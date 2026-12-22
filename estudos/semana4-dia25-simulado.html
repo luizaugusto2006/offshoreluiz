@@ -1,0 +1,236 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 25: Simulado prático | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 4 · Dia 25</p>
+      <h1>Simulado prático — teste seus conhecimentos</h1>
+      <p class="lead">4 cenários reais de suporte offshore. Resolva cada um ANTES de ver a resposta. É o teste final antes do mercado.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana4-dia24-nrs.html">← Anterior: NR-10 e NR-37</a>
+      <a href="semana4-dia26-28-lacunas.html">Próximo: Lacunas e portfólio →</a>
+    </div>
+
+    <section class="card">
+      <h2>Regras do simulado</h2>
+      <ul>
+        <li>Resolva cada cenário <strong>por escrito</strong> antes de abrir a resposta</li>
+        <li>Liste: <strong>Sintoma → Diagnóstico (comandos) → Causa provável → Solução</strong></li>
+        <li>Marque o tempo que levou em cada um</li>
+        <li>No final, compare com as respostas e anote suas lacunas</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Cenário 1 — "Não consigo acessar a pasta do servidor"</h2>
+      <div class="concept">
+        <h3>Situação</h3>
+        <p>Você está em uma plataforma offshore. O usuário João (Financeiro) diz que não consegue abrir a pasta <code>\\servidor\financeiro</code> desde ontem. Outros usuários do Financeiro acessam normalmente. O PC dele funciona para internet e email.</p>
+      </div>
+      <details>
+        <summary>Ver resolução</summary>
+        <div class="cmd-block">
+<span class="comment"># DIAGNÓSTICO</span>
+
+<span class="comment"># 1. Testar conectividade com o servidor</span>
+<span class="highlight-cmd">ping servidor</span>
+<span class="comment"># → Se não pinga: problema de rede (cabo, switch, IP)</span>
+
+<span class="comment"># 2. Verificar se é problema de permissão</span>
+<span class="highlight-cmd">net use</span>
+<span class="comment"># → Ver conexões ativas</span>
+
+<span class="comment"># 3. Tentar acessar</span>
+<span class="highlight-cmd">dir \\servidor\financeiro</span>
+<span class="comment"># → Acesso negado? → problema de permissão</span>
+
+<span class="comment"># 4. Verificar grupo do usuário no AD</span>
+<span class="highlight-cmd">Get-ADUser</span> joao -Properties MemberOf | Select-Object -ExpandProperty MemberOf
+<span class="comment"># → Está no grupo "Financeiro"? Se não → adicionar ao grupo</span>
+
+<span class="comment"># 5. Verificar permissão NTFS na pasta</span>
+<span class="highlight-cmd">icacls</span> \\servidor\financeiro
+<span class="comment"># → Tem permissão para o grupo/usuario? Se não → adicionar</span>
+
+<span class="comment"># 6. Verificar compartilhamento</span>
+<span class="highlight-cmd">net view</span> \\servidor
+<span class="comment"># → O compartilhamento aparece? Se não → compartilhamento removido?</span>
+
+<span class="comment"># SOLUÇÃO TÍPICA:</span>
+<span class="comment"># - Usuário não está no grupo certo → adicionar ao grupo "Financeiro"</span>
+<span class="comment"># - Permissão NTFS negada → adicionar permissão Change para o grupo</span>
+<span class="comment"># - Senha expirada → resetar senha (outros serviços podem funcionar com cache)</span>
+<span class="comment"># - Credenciais antigas no PC → limpar: net use * /delete, reconectar</span>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Cenário 2 — "Internet da plataforma está lenta"</h2>
+      <div class="concept">
+        <h3>Situação</h3>
+        <p>Todos na plataforma reclamam que a internet está lenta desde de manhã. O link VSAT funciona (ping responde), mas sites demoram muito para abrir. Voz está normal.</p>
+      </div>
+      <details>
+        <summary>Ver resolução</summary>
+        <div class="cmd-block">
+<span class="comment"># DIAGNÓSTICO</span>
+
+<span class="comment"># 1. Medir latência e perda de pacote</span>
+<span class="highlight-cmd">ping -n 50 8.8.8.8</span>
+<span class="comment"># → Latência normal? (>600ms é normal no VSAT, mas >1s é problema)</span>
+<span class="comment"># → Perda de pacote? (>1% é problema)</span>
+
+<span class="comment"># 2. Medir velocidade</span>
+<span class="comment"># Usar speedtest.net ou similar</span>
+<span class="comment"># → Velocidade baixa? → link saturado ou problema no provedor</span>
+
+<span class="comment"># 3. Verificar consumo de banda</span>
+<span class="highlight-cmd">netstat -ano | findstr ESTABLISHED</span>
+<span class="comment"># → Muitas conexões? Alguma baixando muito?</span>
+
+<span class="comment"># 4. Verificar DNS</span>
+<span class="highlight-cmd">nslookup google.com</span>
+<span class="comment"># → DNS lento? → trocar para 8.8.8.8 ou limpar cache</span>
+
+<span class="comment"># 5. Verificar se é o roteador</span>
+<span class="highlight-cmd">tracert -d google.com</span>
+<span class="comment"># → Onde a latência aumenta? No primeiro salto? No VSAT?</span>
+
+<span class="comment"># 6. Verificar logs do VSAT</span>
+<span class="comment"># → Reportar ao provedor se sinal degradado</span>
+
+<span class="comment"># SOLUÇÃO TÍPICA:</span>
+<span class="comment"># - Banda saturada → limitar tráfego (QoS), identificar o que consome</span>
+<span class="comment"># - DNS lento → trocar DNS, limpar cache</span>
+<span class="comment"># - VSAT degradado → reportar ao provedor, verificar antena</span>
+<span class="comment"># - Roteador com problema → reiniciar, verificar configuração</span>
+<span class="comment"># - Switch com defeito → verificar portas, logs</span>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Cenário 3 — "Impressora do refeitório não funciona"</h2>
+      <div class="concept">
+        <h3>Situação</h3>
+        <p>A impressora do refeitório parou de imprimir. O LED verde está aceso, mas os documentos ficam na fila. Funcionava ontem. A impressora é compartilhada via servidor.</p>
+      </div>
+      <details>
+        <summary>Ver resolução</summary>
+        <div class="cmd-block">
+<span class="comment"># DIAGNÓSTICO</span>
+
+<span class="comment"># 1. Verificar status da impressora no servidor</span>
+<span class="highlight-cmd">Get-Printer</span> -Name "Refeitório" | Select-Object PrinterStatus, DriverName
+<span class="comment"># → Online ou Offline? Driver correto?</span>
+
+<span class="comment"># 2. Verificar fila de impressão</span>
+<span class="highlight-cmd">Get-PrintJob</span> -PrinterName "Refeitório"
+<span class="comment"># → Jobs travados? → remover jobs</span>
+
+<span class="comment"># 3. Verificar spooler</span>
+<span class="highlight-cmd">Get-Service</span> Spooler
+<span class="comment"># → Parado? → Restart-Service Spooler</span>
+
+<span class="comment"># 4. Verificar conectividade com a impressora</span>
+<span class="highlight-cmd">ping</span> 192.168.1.60   <span class="comment"># IP da impressora</span>
+<span class="comment"># → Não pinga? → cabo, switch, impressora desligada</span>
+
+<span class="comment"># 5. Verificar se o driver está instalado no PC do usuário</span>
+<span class="highlight-cmd">Get-Printer</span> | Where-Object Name -like "*Refeitório*"
+<span class="comment"># → Não aparece? → reinstalar driver/mapear impressora</span>
+
+<span class="comment"># 6. Verificar se a impressora tem papel/toner</span>
+<span class="comment"># → Físico: verificar papel, tinta, erro na impressora</span>
+
+<span class="comment"># SOLUÇÃO TÍPICA:</span>
+<span class="comment"># - Spooler travado → reiniciar serviço</span>
+<span class="comment"># - Job travado → remover job, imprimir novamente</span>
+<span class="comment"># - Impressora offline → verificar cabo/rede, religar</span>
+<span class="comment"># - Driver errado → reinstalar driver correto</span>
+<span class="comment"># - IP mudou → reconfigurar porta TCP/IP</span>
+<span class="comment"># - Sem papel/toner → reposição (físico)</span>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Cenário 4 — "PC do engenheiro não conecta no domínio"</h2>
+      <div class="concept">
+        <h3>Situação</h3>
+        <p>O PC do engenheiro Carlos não consegue logar com credenciais do domínio. Mensagem: "Não foi possível conectar ao domínio". O PC funcionava ontem. Ele está na rede (ping para gateway funciona).</p>
+      </div>
+      <details>
+        <summary>Ver resolução</summary>
+        <div class="cmd-block">
+<span class="comment"># DIAGNÓSTICO</span>
+
+<span class="comment"># 1. Verificar conectividade com o Domain Controller</span>
+<span class="highlight-cmd">ping</span> dc01.empresa.local
+<span class="comment"># → Não pinga? → problema de rede ou DNS</span>
+
+<span class="comment"># 2. Verificar DNS (o DC é também DNS)</span>
+<span class="highlight-cmd">nslookup</span> dc01.empresa.local
+<span class="comment"># → Resolve? Se não → DNS apontando para DC errado ou fora do ar</span>
+
+<span class="comment"># 3. Verificar se o PC está no domínio</span>
+<span class="highlight-cmd">nltest /dsgetdc:empresa.local</span>
+<span class="comment"># → Encontra o DC? Se não → problema de DNS ou trust</span>
+
+<span class="comment"># 4. Verificar hora (Kerberos é sensível a hora!)</span>
+<span class="highlight-cmd">w32tm /query /status</span>
+<span class="comment"># → Hora muito diferente do DC? → sincronizar: w32tm /resync</span>
+
+<span class="comment"># 5. Verificar se a conta não está bloqueada</span>
+<span class="highlight-cmd">Get-ADUser</span> carlos -Properties LockedOut, Enabled
+<span class="comment"># → Bloqueada? → desbloquear</span>
+
+<span class="comment"># 6. Verificar se o DC está respondendo</span>
+<span class="highlight-cmd">Get-Service</span> NTDS
+<span class="comment"># → No DC: serviço AD DS ativo?</span>
+
+<span class="comment"># 7. Verificar logs no PC</span>
+<span class="highlight-cmd">Get-WinEvent</span> -LogName System -MaxEvents 50 | Where-Object Message -like "*domain*"
+<span class="comment"># → Erros de domínio?</span>
+
+<span class="comment"># SOLUÇÃO TÍPICA:</span>
+<span class="comment"># - DNS errado → corrigir DNS para apontar ao DC correto</span>
+<span class="comment"># - Hora dessincronizada → w32tm /resync (Kerberos falha com >5min diferença)</span>
+<span class="comment"># - Conta bloqueada → desbloquear no AD</span>
+<span class="comment"># - DC fora do ar → verificar serviço NTDS, reiniciar DC se preciso</span>
+<span class="comment"># - Rede OK mas DC não responde → verificar firewall (porta 389/636 LDAP)</span>
+        </div>
+      </details>
+    </section>
+
+    <section class="practice">
+      <h3>Avaliação do simulado</h3>
+      <ol>
+        <li>Quantos cenários você resolveu <strong>corretamente</strong> sem olhar a resposta?</li>
+        <li>Em qual cenário você travou mais? Qual o tópico correspondente?</li>
+        <li>Os comandos que você usou estão corretos? Verifique se digitou certo.</li>
+        <li>Refaça os cenários que errou, desta vez sem consultar.</li>
+        <li>Marque: "Estou pronto para X dos 4 cenários" → se menos de 3, revise antes de ir ao mercado.</li>
+      </ol>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana4-dia24-nrs.html">← Anterior: NR-10 e NR-37</a>
+      <a href="semana4-dia26-28-lacunas.html">Próximo: Lacunas e portfólio →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 4 · Dia 25 · Simulado prático</p></footer>
+</body>
+</html>

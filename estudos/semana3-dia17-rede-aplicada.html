@@ -1,0 +1,176 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 17: Rede aplicada | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 3 · Dia 17</p>
+      <h1>Rede aplicada — roteamento, NAT e troubleshooting</h1>
+      <p class="lead">Roteamento básico, NAT, DNS interno, perda de pacote e laboratório prático no Packet Tracer.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana3-dia16-seguranca.html">← Anterior: Segurança</a>
+      <a href="semana3-dia18-winserver.html">Próximo: Windows Server →</a>
+    </div>
+
+    <section class="card">
+      <h2>Roteamento básico</h2>
+      <div class="concept">
+        <h3>O que é roteamento</h3>
+        <p>Roteamento é o processo de encaminhar pacotes de uma rede para outra. O roteador é o equipamento que faz isso, usando sua <strong>tabela de rotas</strong>.</p>
+        <ul>
+          <li><strong>Rota conectada:</strong> rede direta ao roteador (aparece automaticamente)</li>
+          <li><strong>Rota estática:</strong> definida manualmente pelo administrador</li>
+          <li><strong>Rota dinâmica:</strong> aprendida via protocolo (OSPF, EIGRP, BGP)</li>
+          <li><strong>Default route (0.0.0.0/0):</strong> "qualquer destino que não sei" → próximo salto</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Ver tabela de rotas no Windows</span>
+<span class="highlight-cmd">route print</span>
+<span class="highlight-cmd">Get-NetRoute</span>
+
+<span class="comment"># Ver roteamento no roteador Cisco (Packet Tracer)</span>
+<span class="highlight-cmd">enable</span>
+<span class="highlight-cmd">show ip route</span>
+
+<span class="comment"># Configurar rota estática (Cisco)</span>
+<span class="highlight-cmd">ip route</span> 10.0.0.0 255.0.0.0 192.168.1.1    <span class="comment"># Rede 10.x → próximo salto 192.168.1.1</span>
+<span class="highlight-cmd">ip route</span> 0.0.0.0 0.0.0.0 200.100.50.1     <span class="comment"># Default route → ISP</span>
+
+<span class="comment"># Habilitar roteamento entre interfaces (Cisco)</span>
+<span class="highlight-cmd">ip routing</span>
+      </div>
+
+      <div class="tip-box">
+        <strong>Regra:</strong> sem rota, sem comunicação. Se um PC da VLAN 10 não pinga outro da VLAN 20, é porque não há rota entre elas (precisa de roteador ou switch L3).
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>NAT — Network Address Translation</h2>
+      <div class="concept">
+        <h3>Por que NAT existe?</h3>
+        <p>NAT traduz IPs privados (192.168.x.x) em IP público (o da internet). Sem NAT, você precisaria de um IP público para cada dispositivo — impossível com bilhões de dispositivos.</p>
+      </div>
+
+      <table>
+        <thead><tr><th>Tipo</th><th>Traduz</th><th>Exemplo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SNAT (Source NAT)</strong></td><td>IP de origem (interno → externo)</td><td>PC 192.168.1.100 → 200.100.50.10 (IP do roteador)</td></tr>
+          <tr><td><strong>DNAT (Destination NAT)</strong></td><td>IP de destino (externo → interno)</td><td>Internet → servidor web interno (port forwarding)</td></tr>
+          <tr><td><strong>PAT (Port Address Translation)</strong></td><td>IP + porta (múltiplos PCs → 1 IP)</td><td>É o NAT que o roteador doméstico faz</td></tr>
+        </tbody>
+      </table>
+
+      <div class="cmd-block">
+<span class="comment"># Configurar NAT no roteador Cisco (Packet Tracer)</span>
+<span class="highlight-cmd">interface</span> GigabitEthernet0/0
+ ip nat inside
+<span class="highlight-cmd">interface</span> GigabitEthernet0/1
+ ip nat outside
+<span class="highlight-cmd">ip nat inside source list 1 interface GigabitEthernet0/1 overload</span>
+access-list 1 permit 192.168.1.0 0.0.0.255    <span class="comment"># Quem pode ser traduzido</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>DNS interno vs externo</h2>
+      <div class="concept">
+        <h3>DNS interno (corporativo)</h3>
+        <ul>
+          <li>Servidor DNS do AD resolve nomes internos (<code>servidor.empresa.local</code>)</li>
+          <li>Encaminha consultas externas para DNS público (forwarder: 8.8.8.8)</li>
+          <li>Registros importantes: A (nome→IP), PTR (IP→nome), CNAME (alias), MX (email)</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Comandos DNS úteis</span>
+<span class="highlight-cmd">nslookup</span> servidor.empresa.local        <span class="comment"># Resolve interno</span>
+<span class="highlight-cmd">nslookup</span> -type=PTR 192.168.1.10       <span class="comment"># Reverse lookup</span>
+<span class="highlight-cmd">nslookup</span> google.com 192.168.1.10      <span class="comment"># Usa DNS interno específico</span>
+
+<span class="comment"># Verificar se DNS está respondendo</span>
+<span class="highlight-cmd">Resolve-DnsName</span> google.com -Server 8.8.8.8
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Perda de pacote e diagnóstico</h2>
+      <div class="concept">
+        <h3>O que é perda de pacote (packet loss)?</h3>
+        <p>Quando pacotes não chegam ao destino. Causas: link saturado, cableado ruim, buffer overflow, interferência, hardware com defeito.</p>
+        <ul>
+          <li><strong>0-1%:</strong> normal em redes complexas</li>
+          <li><strong>1-3%:</strong> perceptível (VoIP corta, vídeo travado)</li>
+          <li><strong>&gt;3%:</strong> inaceitável (ação urgente)</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Detectar perda de pacote</span>
+<span class="highlight-cmd">ping -n 100 8.8.8.8</span>                    <span class="comment"># 100 pings → verificar % de perda</span>
+<span class="highlight-cmd">pathping 8.8.8.8</span>                        <span class="comment"># Mostra perda em cada salto</span>
+<span class="highlight-cmd">tracert -d 8.8.8.8</span>                      <span class="comment"># Onde a latência/pérdida aumenta</span>
+
+<span class="comment"># Causas comuns e diagnóstico</span>
+<span class="comment"># 1. Cabo ruim → testar com tester, trocar patch cord</span>
+<span class="comment"># 2. Switch com defeito → verificar LEDs, logs, trocar porta</span>
+<span class="comment"># 3. Link VSAT instável → verificar sinal, reportar ao provedor</span>
+<span class="comment"># 4. Buffer overflow → verificar tráfego (sniffer, monitor)</span>
+<span class="comment"># 5. Duplex mismatch → verificar configuração (auto vs manual)</span>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Laboratório Packet Tracer (faça agora)</h3>
+      <div class="practice">
+        <h3>Montagem da topologia</h3>
+        <ol>
+          <li>Abra o Packet Tracer (baixe grátis no netacad.com se não tiver)</li>
+          <li>Monte: 1 roteador (2911), 2 switches (2960), 4 PCs</li>
+          <li>Conecte: PC1 e PC2 → Switch1 → Roteador; PC3 e PC4 → Switch2 → Roteador</li>
+          <li>Configure IPs:
+            <ul>
+              <li>PC1: 192.168.1.10/24, GW: 192.168.1.1</li>
+              <li>PC2: 192.168.1.11/24, GW: 192.168.1.1</li>
+              <li>PC3: 10.0.0.10/24, GW: 10.0.0.1</li>
+              <li>PC4: 10.0.0.11/24, GW: 10.0.0.1</li>
+            </ul>
+          </li>
+          <li>Configure o roteador com as duas interfaces (G0/0 = 192.168.1.1, G0/1 = 10.0.0.1)</li>
+          <li>Habilite roteamento: <code>ip routing</code></li>
+          <li>Teste: PC1 ping PC3? Deve funcionar!</li>
+          <li>Adicione NAT no roteador e simule acesso à internet (use um servidor "Server-PT" como ISP)</li>
+          <li>Adicione DNS interno e teste resolução de nomes</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://www.netacad.com/" target="_blank" rel="noopener">Cisco NetAcad — Packet Tracer download</a>
+      <a href="https://www.youtube.com/results?search_query=packet+tracer+roteamento+entre+redes+tutorial" target="_blank" rel="noopener">YouTube — Packet Tracer: roteamento</a>
+      <a href="https://www.youtube.com/results?search_query=nat+como+funciona+explicado" target="_blank" rel="noopener">YouTube — NAT explicado</a>
+      <a href="https://www.youtube.com/results?search_query=diagn%C3%B3stico+perda+de+pacote+rede" target="_blank" rel="noopener">YouTube — Diagnóstico de perda de pacote</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana3-dia16-seguranca.html">← Anterior: Segurança</a>
+      <a href="semana3-dia18-winserver.html">Próximo: Windows Server →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 3 · Dia 17 · Rede aplicada</p></footer>
+</body>
+</html>

@@ -1,0 +1,166 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dias 3-4: CMD e PowerShell | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 1 · Dias 3-4</p>
+      <h1>CMD e PowerShell — Diagnóstico de rede</h1>
+      <p class="lead">Os comandos essenciais para diagnosticar problemas de rede. No dia a dia offshore, você vai usar isso TODO dia.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana1-dia1-2-ip.html">← Anterior: IP e Sub-redes</a>
+      <a href="semana1-dia5-cabeamento.html">Próximo: Cabeamento →</a>
+    </div>
+
+    <section class="card">
+      <h2>ipconfig — O comando mais usado</h2>
+      <div class="cmd-block">
+<span class="highlight-cmd">ipconfig</span>                        <span class="comment"># Informações básicas (IP, máscara, gateway)</span>
+<span class="highlight-cmd">ipconfig /all</span>                   <span class="comment"># Tudo: MAC, DHCP, DNS, suffix, tempo de lease</span>
+<span class="highlight-cmd">ipconfig /release</span>               <span class="comment"># Libera o IP atual (fica sem IP)</span>
+<span class="highlight-cmd">ipconfig /renew</span>                 <span class="comment"># Pede um novo IP ao servidor DHCP</span>
+<span class="highlight-cmd">ipconfig /flushdns</span>              <span class="comment"># Limpa cache do DNS (site não abre → use isso)</span>
+<span class="highlight-cmd">ipconfig /displaydns</span>            <span class="comment"># Mostra o cache do DNS</span>
+<span class="highlight-cmd">ipconfig /registerdns</span>           <span class="comment"># Registra o hostname no DNS dinâmico</span>
+      </div>
+      <div class="tip-box">
+        <strong>Cenário real:</strong> Usuário diz "site X não abre". Primeiro: <code>ipconfig /flushdns</code>. Se não resolver, <code>ping8.8.8.8</code> (teste rede) e <code>ping google.com</code> (teste DNS).
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>ping — Testando conectividade</h2>
+      <div class="cmd-block">
+<span class="highlight-cmd">ping 192.168.1.1</span>                <span class="comment"># Testa gateway (rede local OK?)</span>
+<span class="highlight-cmd">ping 8.8.8.8</span>                    <span class="comment"># Testa rota até a internet (sem DNS)</span>
+<span class="highlight-cmd">ping google.com</span>                 <span class="comment"># Testa DNS + internet</span>
+<span class="highlight-cmd">ping -t 8.8.8.8</span>                 <span class="comment"># Ping contínuo (Ctrl+C para parar)</span>
+<span class="highlight-cmd">ping -n 10 8.8.8.8</span>              <span class="comment"># 10 pings (padrão é 4)</span>
+<span class="highlight-cmd">ping -l 1500 8.8.8.8</span>            <span class="comment"># Pacote maior (teste de MTU)</span>
+      </div>
+      <div class="concept">
+        <h3>Interpretando o resultado</h3>
+        <ul>
+          <li><code>Resposta de 192.168.1.1: bytes=32 tempo=1ms TTL=64</code> → OK, rápida</li>
+          <li><code>tempo=50ms+</code> → lenta (problema de latência)</li>
+          <li><code>Esgotou o tempo limite</code> → sem resposta (firewall, rota, ou host offline)</li>
+          <li><code>Host de destino inacessível</code> → sem gateway ou rota errada</li>
+          <li><code>TTL expirado</code> → loop de roteamento (loop de rede)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>tracert / traceroute — Rastreando a rota</h2>
+      <div class="cmd-block">
+<span class="highlight-cmd">tracert google.com</span>             <span class="comment"># Windows: mostra cada "salto" até o destino</span>
+<span class="highlight-cmd">tracert -d google.com</span>          <span class="comment"># Sem resolver nomes (mais rápido)</span>
+<span class="highlight-cmd">tracert -h 10 google.com</span>        <span class="comment"># Máximo de 10 saltos</span>
+      </div>
+      <div class="concept">
+        <h3>Como ler o tracert</h3>
+        <ul>
+          <li>Salto 1: seu gateway local (192.168.1.1)</li>
+          <li>Salto 2-3: rede do seu ISP</li>
+          <li>Salto 4+: rede intermediária (backbone)</li>
+          <li>Último salto: servidor de destino</li>
+          <li><code>*</code> = host não respondeu (pode ser firewall, normal em alguns hops)</li>
+          <li><strong>Onde parou = onde está o problema</strong></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>nslookup — Consultando DNS</h2>
+      <div class="cmd-block">
+<span class="highlight-cmd">nslookup google.com</span>            <span class="comment"># Resolve o nome para IP</span>
+<span class="highlight-cmd">nslookup google.com 8.8.8.8</span>    <span class="comment"># Usa DNS específico (Google)</span>
+<span class="highlight-cmd">nslookup -type=MX empresa.com</span>   <span class="comment"># Registros de e-mail</span>
+
+<span class="comment"># Modo interativo (digite nslookup e depois)</span>
+<span class="highlight-cmd">server 1.1.1.1</span>                  <span class="comment"># Troca o servidor DNS</span>
+<span class="highlight-cmd">set type=any</span>                     <span class="comment"># Qualquer registro</span>
+<span class="highlight-cmd">google.com</span>                       <span class="comment"># Consulta</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>arp, netstat e outros</h2>
+      <div class="cmd-block">
+<span class="comment"># ARP — tabela de MACs da rede local</span>
+<span class="highlight-cmd">arp -a</span>                           <span class="comment"># Lista IP → MAC de todos os dispositivos vistos</span>
+<span class="highlight-cmd">arp -d *</span>                         <span class="comment"># Limpa a tabela ARP</span>
+
+<span class="comment"># NETSTAT — conexões abertas</span>
+<span class="highlight-cmd">netstat -ano</span>                     <span class="comment"># Tudo: protocolos, portas, PID do processo</span>
+<span class="highlight-cmd">netstat -an | findstr LISTEN</span>     <span class="comment"># Só portas em escuta (servidores)</span>
+<span class="highlight-cmd">netstat -an | findstr :443</span>       <span class="comment"># Conexões na porta 443 (HTTPS)</span>
+<span class="highlight-cmd">netstat -b</span>                       <span class="comment"># Mostra o programa responsável (admin)</span>
+
+<span class="comment"># Outros úteis</span>
+<span class="highlight-cmd">hostname</span>                         <span class="comment"># Nome do computador</span>
+<span class="highlight-cmd">whoami</span>                           <span class="comment"># Usuário logado</span>
+<span class="highlight-cmd">net view</span>                         <span class="comment"># Computadores no domínio/grupo</span>
+<span class="highlight-cmd">netstat -r</span>                       <span class="comment"># Tabela de rotas</span>
+<span class="highlight-cmd">route print</span>                      <span class="comment"># Tabela de rotas (alternativa)</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>PowerShell — o equivalente moderno</h2>
+      <div class="cmd-block">
+<span class="comment"># Comandos do PowerShell equivalentes ao CMD</span>
+<span class="highlight-cmd">Get-NetIPAddress</span>                <span class="comment"># ipconfig</span>
+<span class="highlight-cmd">Get-NetAdapter</span>                  <span class="comment"># Adaptadores de rede</span>
+<span class="highlight-cmd">Test-Connection google.com</span>      <span class="comment"># ping</span>
+<span class="highlight-cmd">Resolve-DnsName google.com</span>      <span class="comment"># nslookup</span>
+<span class="highlight-cmd">Get-NetTCPConnection</span>            <span class="comment"># netstat</span>
+<span class="highlight-cmd">Get-NetRoute</span>                    <span class="comment"># route print</span>
+
+<span class="comment"># Diagnóstico rápido de rede no PowerShell</span>
+<span class="highlight-cmd">Get-NetAdapter | Where-Object Status -eq "Up"</span>   <span class="comment"># Adaptadores ativos</span>
+<span class="highlight-cmd">Test-NetConnection -ComputerName 8.8.8.8 -Port 53</span>  <span class="comment"># Testa porta específica</span>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos (faça agora)</h3>
+      <ol>
+        <li>Rode <code>ipconfig /all</code> e identifique: IP, máscara, gateway, DNS, MAC, DHCP ativo?</li>
+        <li>Teste em sequência: <code>ping 192.168.1.1</code> (gateway), <code>ping 8.8.8.8</code> (internet), <code>ping google.com</code> (DNS). Qual falha primeiro se DNS estiver quebrado?</li>
+        <li>Rode <code>tracert google.com</code>. Anote quantos saltos e onde o tempo aumenta.</li>
+        <li>Rode <code>nslookup google.com</code> e depois <code>nslookup google.com 1.1.1.1</code>. Qual responde mais rápido?</li>
+        <li>Rode <code>netstat -ano | findstr ESTABLISHED</code>. Veja quais processos têm conexões ativas.</li>
+        <li>Rode <code>arp -a</code>. Identifique o MAC do seu gateway.</li>
+        <li>Cenário: site não abre mas ping funciona. Liste os 3 comandos que você usaria.</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" target="_blank" rel="noopener">Microsoft Docs — ipconfig (todos os parâmetros)</a>
+      <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" target="_blank" rel="noopener">Microsoft Docs — ping</a>
+      <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat" target="_blank" rel="noopener">Microsoft Docs — netstat</a>
+      <a href="https://www.youtube.com/results?search_query=comandos+cmd+redes+diagn%C3%B3stico" target="_blank" rel="noopener">YouTube — Comandos CMD para diagnóstico de rede</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana1-dia1-2-ip.html">← Anterior: IP e Sub-redes</a>
+      <a href="semana1-dia5-cabeamento.html">Próximo: Cabeamento →</a>
+    </div>
+  </main>
+
+  <footer class="wrap footer"><p>Semana 1 · Dias 3-4 · CMD e PowerShell</p></footer>
+</body>
+</html>

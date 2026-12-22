@@ -1,0 +1,164 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 13: Racks e energia | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 2 · Dia 13</p>
+      <h1>Racks e energia (UPS/nobreak)</h1>
+      <p class="lead">Organização de rack, PDU, nobreaks (UPS), aterramento e leitura de alarmes. Essencial em ambientes corporativos e offshore.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana2-dia12-hardware.html">← Anterior: Hardware</a>
+      <a href="semana2-dia14-telecom.html">Próximo: Telecom offshore →</a>
+    </div>
+
+    <section class="card">
+      <h2>Rack de rede — organização</h2>
+      <div class="concept">
+        <h3>O que é</h3>
+        <p>O rack é a estrutura metálica (padrão 19") onde se montam switches, patch panels, servidores, PDUs e nobreaks. Medido em "U" (units) — 1U = 4.445mm.</p>
+      </div>
+
+      <div class="concept">
+        <h3>Layout típico de um rack (de cima para baixo)</h3>
+        <ol>
+          <li><strong>Painel de cabos / organização</strong> (geralmente no topo)</li>
+          <li><strong>Switch principal</strong> (core)</li>
+          <li><strong>Patch panel</strong> (onde terminam os cabos de rede)</li>
+          <li><strong>Switch de acesso</strong> (se houver)</li>
+          <li><strong>Servidores</strong> (em ordem lógica ou por ambiente)</li>
+          <li><strong>PDU (Power Distribution Unit)</strong> — distribuição de energia</li>
+          <li><strong>Nobreak/UPS</strong> (geralmente na base, por peso)</li>
+        </ol>
+      </div>
+
+      <div class="concept">
+        <h3>Boas práticas</h3>
+        <ul>
+          <li>Separar energia (lado direito) de dados (lado esquerdo) dentro do rack</li>
+          <li>Usar <strong>cold aisle / hot aisle</strong>: ar frio na frente, ar quente para trás</li>
+          <li>Velcro para organizar cabos (nunca cable tie apertado em cabos de rede)</li>
+          <li>Etiquetar tudo: porta, IP, equipamento, data</li>
+          <li>Não sobrecarregar: deixar espaço para ventilação</li>
+          <li>Usar <strong>blindagem</strong> (fechadura, painéis laterais) em ambientes críticos</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>PDU — Power Distribution Unit</h2>
+      <div class="concept">
+        <h3>Tipos de PDU</h3>
+        <ul>
+          <li><strong>Básica:</strong> só distribui energia (tomadas)</li>
+          <li><strong>Monitorada:</strong> mostra consumo por porta (kW, A)</li>
+          <li><strong>Comutada (switched):** liga/desliga porta remotamente (reset remoto de equipamento!)</li>
+          <li><strong>Sequencial:</strong> liga portas em sequência (evita pico de corrente)</li>
+        </ul>
+      </div>
+      <div class="tip-box">
+        <strong>Offshore:</strong> PDU com switch remoto é muito útil — você pode reiniciar um equipamento que travou sem precisar subir na plataforma.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>UPS / Nobreak</h2>
+      <div class="concept">
+        <h3>Função</h3>
+        <p>O UPS (Uninterruptible Power Supply) / nobreak protege contra quedas de energia e fornece bateria durante o tempo de troca para gerador.</p>
+      </div>
+
+      <table>
+        <thead><tr><th>Modo</th><th>Descrição</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Offline (Standby)</strong></td><td>Só assume quando falta energia</td><td>PC desktop, equipamento barato</td></tr>
+          <tr><td><strong>Line-Interactive</strong></td><td>Corrige flutuações sem bateria</td><td>Servidores pequenos, switches</td></tr>
+          <tr><td><strong>Online (Double Conversion)</strong></td><td>Sempre na bateria (conversão dupla)</td><td>Servidores críticos, data center</td></tr>
+        </tbody>
+      </table>
+
+      <div class="concept">
+        <h3>Especificações importantes</h3>
+        <ul>
+          <li><strong>VA (Volt-Ampere):</strong> potência aparente. Ex: 1500VA ≈ 900W (fator de potência 0.6)</li>
+          <li><strong>Watts (W):</strong> potência real. <strong>Calcular: soma dos watts dos equipamentos × 1.3 (margem de segurança)</strong></li>
+          <li><strong>Autonomia:</strong> quanto tempo segura sem energia (5-30 min típico)</li>
+          <li><strong>Tipo de bateria:</strong> chumbo-ácido (mais comum, 3-5 anos) vs Li-ion (mais cara, 8-10 anos)</li>
+          <li><strong>SNMP card:</strong> permite monitorar o UPS remotamente via rede</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Exemplo de cálculo de dimensionamento</span>
+<span class="comment"># Equipamentos no rack:</span>
+<span class="comment"># - Switch 48 portas: 100W</span>
+<span class="comment"># - Servidor 1U: 300W</span>
+<span class="comment"># - Roteador: 50W</span>
+<span class="comment"># - Total: 450W</span>
+<span class="comment"># Com margem 1.3x: 450 × 1.3 = 585W</span>
+<span class="comment"># Escolher UPS: 1500VA (≈900W) — folga para expansão</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Aterramento e segurança elétrica</h2>
+      <div class="concept">
+        <h3>Conceitos</h3>
+        <ul>
+          <li><strong>Aterramento:</strong> condutor que liga o equipamento à terra — protege contra choque e surtos</li>
+          <li><strong>Impedância de aterramento:</strong> deve ser baixa (ideal &lt; 5 ohms para data centers)</li>
+          <li><strong>SPD (Supressor de Surtos):</strong> protege contra picos de tensão</li>
+          <li><strong>DPS (Dispositivo de Proteção Surto):</strong> termo mais usado no Brasil</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Alarmes comuns de UPS</h3>
+        <table>
+          <thead><tr><th>Alarme</th><th>Significado</th><th>Ação</th></tr></thead>
+          <tbody>
+            <tr><td>Bateria fraca (Low Battery)</td><td>Bateria descarregando</td><td>Transferir carga para gerador ou desligar com segurança</td></tr>
+            <tr><td>Sobrecarga (Overload)</td><td>Mais equipamentos que a capacidade</td><td>Remover equipamentos ou trocar UPS maior</td></tr>
+            <tr><td>Bateria substituir (Replace Battery)</td><td>Bateria no fim da vida útil</td><td>Encomendar nova bateria</td></tr>
+            <tr><td>Modo Bypass</td><td>UPS em manutenção ou falha</td><td>Equipamentos na tomada direta (sem proteção!)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Desenhe um rack com 42U: posicione 2 switches, 1 patch panel, 2 servidores, 1 PDU e 1 UPS.</li>
+        <li>Calcule: 3 switches (80W cada) + 1 servidor (500W) + 1 roteador (60W). Qual VA de UPS você escolheria?</li>
+        <li>Pesquise: qual a diferença entre VA e Watts? Por que VA ≠ W?</li>
+        <li>Liste 5 alarmes de UPS e a ação para cada um.</li>
+        <li>Em uma plataforma offshore, por que o UPS é ainda mais crítico que no escritório? (Resposta: gerador demora para assumir, equipamentos de segurança dependem de energia)</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://www.youtube.com/results?search_query=como+montar+rack+de+rede" target="_blank" rel="noopener">YouTube — Como montar rack de rede</a>
+      <a href="https://www.youtube.com/results?search_query=nobreak+ups+dimensionamento+como+calcular" target="_blank" rel="noopener">YouTube — Dimensionamento de UPS</a>
+      <a href="https://en.wikipedia.org/wiki/Uninterruptible_power_supply" target="_blank" rel="noopener">Wikipédia — UPS</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana2-dia12-hardware.html">← Anterior: Hardware</a>
+      <a href="semana2-dia14-telecom.html">Próximo: Telecom offshore →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 2 · Dia 13 · Racks e energia</p></footer>
+</body>
+</html>

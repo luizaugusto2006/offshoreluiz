@@ -1,0 +1,212 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 20: Revisão geral | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 3 · Dia 20</p>
+      <h1>Revisão geral e simulado ponta a ponta</h1>
+      <p class="lead">Simulado completo de troubleshooting: da camada física até a aplicação. Revise tudo que estudou nas semanas 1 e 2.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana3-dia19-linux.html">← Anterior: Linux</a>
+      <a href="semana4-dia21-cv.html">Próximo: Atualizar CV →</a>
+    </div>
+
+    <section class="card">
+      <h2>Checklist de revisão — Semanas 1 e 2</h2>
+      <ul class="task-list">
+        <li>IP, máscara, gateway, DNS — sei explicar e configurar</li>
+        <li>ipconfig, ping, tracert, nslookup, netstat, arp — sei usar</li>
+        <li>Cabeamento T568B, Cat5e/Cat6, patch panel — sei descrever</li>
+        <li>VLAN, porta access vs trunk — sei configurar no Packet Tracer</li>
+        <li>Wi-Fi: bandas, canais, WPA3 — sei recomendar</li>
+        <li>Active Directory: criar usuário, resetar senha, grupos, NTFS</li>
+        <li>Windows: impressoras, backup, Event Viewer, gpupdate</li>
+        <li>Hardware: diagnóstico de "não liga", temperaturas</li>
+        <li>Racks, PDU, UPS: dimensionamento e alarmes</li>
+        <li>VSAT, VoIP, CFTV, VHF/UHF — sei explicar</li>
+        <li>ITIL: incidente vs requisição, prioridade, SLA, handover</li>
+        <li>Segurança: MFA, phishing, backup 3-2-1, hardening</li>
+        <li>Roteamento, NAT, DNS interno, perda de pacote</li>
+        <li>Windows Server: DHCP, DNS, file server</li>
+        <li>Linux: navegação, permissões, rede, logs, serviços</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Simulado — Troubleshooting ponta a ponta</h2>
+      <p class="muted">Cada cenário tem: sintoma → diagnóstico → solução. Tente resolver antes de ver a resposta.</p>
+
+      <div class="concept">
+        <h3>Cenário 1: "Sem internet"</h3>
+        <p><strong>Sintoma:</strong> Usuário diz que não abre nenhum site.</p>
+        <details>
+          <summary>Ver diagnóstico e solução</summary>
+          <div class="cmd-block">
+<span class="comment"># Passo 1: Verificar conectividade física</span>
+<span class="highlight-cmd">ipconfig</span>   <span class="comment"># Tem IP? Gateway? DNS?</span>
+
+<span class="comment"># Passo 2: Testar em camadas</span>
+<span class="highlight-cmd">ping 192.168.1.1</span>     <span class="comment"># Gateway OK? → se não, problema local (cabo, switch, IP)</span>
+<span class="highlight-cmd">ping 8.8.8.8</span>         <span class="comment"># Internet OK? → se não, problema no roteador/ISP</span>
+<span class="highlight-cmd">ping google.com</span>      <span class="comment"># DNS OK? → se não, problema DNS (flushdns ou trocar DNS)</span>
+
+<span class="comment"># Solução típica:</span>
+<span class="comment"># - Sem IP: DHCP off? → ipconfig /renew</span>
+<span class="comment"># - Sem gateway: config errada → corrigir</span>
+<span class="comment"># - Sem internet: ISP caiu? → reportar</span>
+<span class="comment"># - Sem DNS: ipconfig /flushdns ou trocar para 8.8.8.8</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="concept">
+        <h3>Cenário 2: "Impressora não imprime"</h3>
+        <p><strong>Sintoma:</strong> Documento fica na fila, nada sai.</p>
+        <details>
+          <summary>Ver diagnóstico e solução</summary>
+          <div class="cmd-block">
+<span class="comment"># Passo 1: Verificar fila de impressão</span>
+<span class="highlight-cmd">Get-PrintJob</span> -PrinterName "Recepcao"
+
+<span class="comment"># Passo 2: Verificar se a impressora está online</span>
+<span class="highlight-cmd">Get-Printer</span> | Select-Object Name, PrinterStatus
+
+<span class="comment"># Passo 3: Reiniciar spooler</span>
+<span class="highlight-cmd">Restart-Service</span> Spooler
+
+<span class="comment"># Passo 4: Verificar se o driver está correto</span>
+<span class="highlight-cmd">Get-Printer</span> | Select-Object Name, DriverName
+
+<span class="comment"># Passo 5: Verificar conectividade com a impressora</span>
+<span class="highlight-cmd">ping</span> 192.168.1.50   <span class="comment"># IP da impressora</span>
+
+<span class="comment"># Solução típica:</span>
+<span class="comment"># - Job travado: remover job, reiniciar spooler</span>
+<span class="comment"># - Impressora offline: verificar cabo/rede, ligar impressora</span>
+<span class="comment"># - Driver errado: reinstalar driver correto</span>
+<span class="comment"># - IP mudou: reconfigurar porta TCP/IP com IP novo</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="concept">
+        <h3>Cenário 3: "Usuário bloqueado no AD"</h3>
+        <p><strong>Sintoma:</strong> Usuário não consegue logar, mensagem "conta bloqueada".</p>
+        <details>
+          <summary>Ver diagnóstico e solução</summary>
+          <div class="cmd-block">
+<span class="comment"># Passo 1: Verificar se está bloqueado</span>
+<span class="highlight-cmd">Get-ADUser</span> -Identity "jsilva" -Properties LockedOut, Enabled, BadLogonCount
+
+<span class="comment"># Passo 2: Desbloquear</span>
+<span class="highlight-cmd">Unlock-ADAccount</span> -Identity "jsilva"
+
+<span class="comment"># Passo 3: Se esqueceu senha, resetar</span>
+<span class="highlight-cmd">Set-ADAccountPassword</span> -Identity "jsilva" -NewPassword (ConvertTo-SecureString "Nova@123" -AsPlainText -Force) -Reset
+
+<span class="comment"># Passo 4: Verificar se está habilitada</span>
+<span class="highlight-cmd">Enable-ADAccount</span> -Identity "jsilva"
+
+<span class="comment"># Passo 5: Verificar logs por que bloqueou</span>
+<span class="highlight-cmd">Get-WinEvent</span> -FilterHashtable @{LogName='Security'; ID=4740} -MaxEvents 5
+
+<span class="comment"># Solução típica:</span>
+<span class="comment"># - Muitas tentativas erradas: desbloquear, verificar se usuário sabe a senha</span>
+<span class="comment"># - Conta expirada: verificar data de expiração</span>
+<span class="comment"># - Conta desativada: habilitar (verificar se saiu da empresa!)</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="concept">
+        <h3>Cenário 4: "VoIP cortando"</h3>
+        <p><strong>Sintoma:</strong> Chamadas com áudio cortado, eco, ou mudo.</p>
+        <details>
+          <summary>Ver diagnóstico e solução</summary>
+          <div class="cmd-block">
+<span class="comment"># Passo 1: Testar conectividade com o PBX</span>
+<span class="highlight-cmd">ping -n 50 pbx.empresa.local</span>
+
+<span class="comment"># Passo 2: Verificar perda de pacote e latência</span>
+<span class="comment"># Se perda >1% ou latência >150ms: problema de rede</span>
+
+<span class="comment"># Passo 3: Verificar se a VLAN de voz está OK</span>
+<span class="highlight-cmd">Get-NetIPAddress</span> | Where-Object InterfaceAlias -like "*voice*"
+
+<span class="comment"># Passo 4: Verificar portas SIP (5060)</span>
+<span class="highlight-cmd">netstat</span> -an | findstr :5060
+
+<span class="comment"># Passo 5: Verificar QoS no switch</span>
+<span class="comment"># O tráfego de voz está marcado com DSCP EF?</span>
+
+<span class="comment"># Solução típica:</span>
+<span class="comment"># - Alta latência: link VSAT saturado → verificar consumo</span>
+<span class="comment"># - Perda de pacote: cabo ruim, switch com defeito</span>
+<span class="comment"># - Sem QoS: configurar DSCP EF nas portas de voz</span>
+<span class="comment"># - Jitter: buffer do switch, tráfego competindo</span>
+          </div>
+        </details>
+      </div>
+
+      <div class="concept">
+        <h3>Cenário 5: "Servidor lento"</h3>
+        <p><strong>Sintoma:</strong> Usuários reclamam que o sistema está lento.</p>
+        <details>
+          <summary>Ver diagnóstico e solução</summary>
+          <div class="cmd-block">
+<span class="comment"># Passo 1: Verificar recursos do servidor</span>
+<span class="highlight-cmd">Get-Process</span> | Sort-Object CPU -Descending | Select-Object -First 10 Name, CPU, WorkingSet
+
+<span class="comment"># Passo 2: Verificar disco</span>
+<span class="highlight-cmd">Get-PSDrive</span> C, D
+<span class="highlight-cmd">Get-PhysicalDisk</span> | Select FriendlyName, HealthStatus
+
+<span class="comment"># Passo 3: Verificar rede</span>
+<span class="highlight-cmd">Test-NetConnection</span> -ComputerName servidor -Port 443
+
+<span class="comment"># Passo 4: Verificar logs de erro</span>
+<span class="highlight-cmd">Get-EventLog</span> -LogName System -EntryType Error -Newest 20
+
+<span class="comment"># Passo 5: Verificar se é problema do cliente ou servidor</span>
+<span class="comment"># Testar de outro PC → se lento em todos = servidor</span>
+
+<span class="comment"># Solução típica:</span>
+<span class="comment"># - CPU 100%: processo travado → reiniciar serviço</span>
+<span class="comment"># - RAM alta: adicionar memória, otimizar aplicações</span>
+<span class="comment"># - Disco cheio: limpar logs, expandir volume</span>
+<span class="comment"># - Rede: verificar switch, cabo, saturação</span>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Tarefa do dia</h3>
+      <ol>
+        <li>Responda todos os 5 cenários de troubleshooting SEM olhar as respostas. Depois compare.</li>
+        <li>Identifique os 3 tópicos que você sente mais fraqueza e revise as páginas correspondentes.</li>
+        <li>Faça o simulado de subnetting no subnetting.net (10 perguntas).</li>
+        <li>Monte (ou refaça) o lab do Packet Tracer da Semana 1.</li>
+        <li>Escreva em texto: "Meu plano de estudos está funcionando porque... / Preciso melhorar em..."</li>
+      </ol>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana3-dia19-linux.html">← Anterior: Linux</a>
+      <a href="semana4-dia21-cv.html">Próximo: Atualizar CV →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 3 · Dia 20 · Revisão geral</p></footer>
+</body>
+</html>

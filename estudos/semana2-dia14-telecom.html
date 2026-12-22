@@ -1,0 +1,173 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 14: Telecom offshore | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 2 · Dia 14</p>
+      <h1>Telecom offshore — VSAT, VoIP e rádios</h1>
+      <p class="lead">Noções de comunicação em plataformas e navios: VSAT (satélite), VoIP, CFTV IP e rádios VHF/UHF. É o diferencial do profissional offshore.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana2-dia13-racks-ups.html">← Anterior: Racks e energia</a>
+      <a href="semana3-dia15-itil.html">Próximo: ITIL e chamados →</a>
+    </div>
+
+    <section class="card">
+      <h2>VSAT — comunicação via satélite</h2>
+      <div class="concept">
+        <h3>O que é</h3>
+        <p>VSAT (Very Small Aperture Terminal) é a principal forma de comunicação de dados em plataformas e navios offshore. Usa antena parabólica pequena para transmitir/receber dados via satélite.</p>
+        <ul>
+          <li><strong>Banda C:</strong> mais estável, menor latência, mais cara</li>
+          <li><strong>Banda Ku:</strong> mais comum, boa velocidade, sensível a chuva</li>
+          <li><strong>Banda Ka:</strong> mais rápida, mais sensível a condições climáticas</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Características VSAT</h3>
+        <table>
+          <thead><tr><th>Parâmetro</th><th>Valor típico</th></tr></thead>
+          <tbody>
+            <tr><td>Latência</td><td>500-700ms (geostacionário) — muito maior que fibra</td></tr>
+            <tr><td>Velocidade download</td><td>2-50 Mbps (depende do plano)</td></tr>
+            <tr><td>Velocidade upload</td><td>512 Kbps - 5 Mbps</td></tr>
+            <tr><td>Disponibilidade</td><td>99.5%+ (com backup de satélite)</td></tr>
+            <tr><td>Principais provedores</td><td>Viasat, Hughes, Intelsat, SES, O3b (MEO)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip-box">
+        <strong>Sintoma comum:</strong> "Internet lenta" em plataforma = alta latência é NORMAL no VSAT. O que não é normal: perda de pacote (&gt;2%), jitter alto, queda de sinal.
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Diagnóstico de link VSAT (do PC na plataforma)</span>
+<span class="highlight-cmd">ping</span> -n 20 8.8.8.8                    <span class="comment"># Ver latência e perda de pacote</span>
+<span class="highlight-cmd">ping</span> -n 20 servidor.local             <span class="comment"># Testar servidores internos</span>
+<span class="highlight-cmd">tracert</span> -d 8.8.8.8                   <span class="comment"># Ver onde a latência aumenta</span>
+<span class="highlight-cmd">pathping</span> 8.8.8.8                     <span class="comment"># Combina ping + tracert (demora mas é preciso)</span>
+
+<span class="comment"># Medir throughput (velocidade)</span>
+<span class="comment"># Usar speedtest.net ou iperf3 (se servidor disponível)</span>
+
+<span class="comment"># Monitorar estabilidade do link</span>
+<span class="highlight-cmd">ping</span> -t 8.8.8.8 > resultado.txt        <span class="comment"># Ping contínuo por 30 min, depois analisar</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>VoIP — Telefonia sobre IP</h2>
+      <div class="concept">
+        <h3>Conceitos</h3>
+        <ul>
+          <li><strong>SIP (Session Initiation Protocol):</strong> protocolo de sinalização (como o "telefone" ligando)</li>
+          <li><strong>RTP (Real-time Transport Protocol):</strong> transporta o áudio em tempo real</li>
+          <li><strong>PBX/Switch telefônico:</strong> central telefônica (Asterisk, Cisco CUCM, 3CX)</li>
+          <li><strong>Codec:</strong> compressão do áudio (G.711 = alta qualidade, G.729 = mais comprimido)</li>
+          <li><strong>Jitter:</strong> variação no tempo entre pacotes — causa áudio cortado</li>
+          <li><strong>Perda de pacote:</strong> &gt;1% = qualidade ruim, &gt;3% = inutilizável</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Diagnóstico de VoIP</span>
+<span class="comment"># 1. Verificar conectividade com o servidor SIP</span>
+<span class="highlight-cmd">ping</span> pbx.empresa.local
+
+<span class="comment"># 2. Verificar portas SIP abertas (5060 UDP/TCP, 5061 TLS)</span>
+<span class="highlight-cmd">netstat</span> -an | findstr :5060
+
+<span class="comment"># 3. Verificar portas RTP (geralmente 10000-20000 UDP)</span>
+<span class="highlight-cmd">netstat</span> -an | findstr :1000
+
+<span class="comment"># 4. Testar qualidade do link (jitter, latência, perda)</span>
+<span class="comment"># Usar ferramenta: PRTG, Nagios, ou ferramenta do fabricante do PBX</span>
+
+<span class="comment"># 5. Verificar VLAN de voz (se VoIP usa VLAN separada)</span>
+<span class="highlight-cmd">Get-NetIPAddress</span> | Where-Object InterfaceAlias -like "*voice*"
+      </div>
+
+      <div class="concept">
+        <h3>QoS (Quality of Service) para VoIP</h3>
+        <ul>
+          <li>VoIP é <strong>tempo real</strong> — precisa de prioridade sobre dados</li>
+          <li>Marcar tráfego SIP/RTP com <strong>DSCP EF (Expedited Forwarding)</strong></li>
+          <li>Reservar bandwidth mínima para voz</li>
+          <li>Configurar no switch (porta de voz) e no roteador</li>
+          <li>Sem QoS: voz cortada quando alguém baixa arquivo pesado</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>CFTV IP e rádios VHF/UHF</h2>
+      <div class="concept">
+        <h3>CFTV IP (Câmeras de segurança)</h3>
+        <ul>
+          <li><strong>Protocolo:</strong> ONVIF (padrão aberto) ou proprietary (Hikvision, Dahua)</li>
+          <li><strong>PoE (Power over Ethernet):</strong> câmera recebe energia pelo cabo de rede (802.3af/at)</li>
+          <li><strong>NVR (Network Video Recorder):</strong> grava as câmeras</li>
+          <li><strong>Resolução:</strong> 2MP (1080p) = padrão, 4MP/8MP = alta</li>
+          <li><strong>Bandwidth:</strong> cada câmera consome 2-8 Mbps (depende de resolução/codec)</li>
+          <li><strong>Codec:</strong> H.264/H.265 (H.265 economiza ~50% de espaço)</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Rádios VHF/UHF (marítimos e terrestres)</h3>
+        <table>
+          <thead><tr><th>Aspecto</th><th>VHF</th><th>UHF</th></tr></thead>
+          <tbody>
+            <tr><td>Frequência</td><td>156-162 MHz (marítimo)</td><td>400-470 MHz</td></tr>
+            <tr><td>Alcance</td><td>Maior (linha de vista ~20km)</td><td>Menor (atravessa melhor paredes)</td></tr>
+            <tr><td>Uso offshore</td><td>Comunicação navio-plataforma, navio-navio (canal 16 = emergência)</td><td>Comunicação interna (equipes em plataformas)</td></tr>
+            <tr><td>Regulamentação</td><td>Anatel / Marinha do Brasil</td><td>Anatel</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip-box">
+        <strong>Canal 16 VHF:</strong> canal de emergência e chamada — todos os navios monitoram. Conhecimento obrigatório para quem embarca.
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Desenhe o fluxo de uma chamada VoIP: do aparelho → switch → PBX → internet/satélite → destino.</li>
+        <li>Liste 5 sintomas de link VSAT ruim e como diagnosticar cada um.</li>
+        <li>Calcule: se você tem 10 câmeras CFTV em 4MP com H.265, qual a largura de banda estimada? (aprox: 10 × 3 Mbps = 30 Mbps)</li>
+        <li>Pesquise: quantos canais VHF existem e qual é o canal de emergência? (Canal 16, 156.800 MHz)</li>
+        <li>Em uma plataforma, se a internet VSAT cair, o que acontece com o VoIP? (Depende da configuração: pode ter fallback para rádio ou satélite secundário)</li>
+        <li>Liste 3 diferenças entre VHF e UHF que você diria em uma entrevista.</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://www.youtube.com/results?search_query=vsat+como+funciona+comunica%C3%A7%C3%A3o+satelital" target="_blank" rel="noopener">YouTube — Como funciona VSAT</a>
+      <a href="https://www.youtube.com/results?search_query=voip+diagn%C3%B3stico+problemas+qos" target="_blank" rel="noopener">YouTube — VoIP: diagnóstico e QoS</a>
+      <a href="https://en.wikipedia.org/wiki/VHF_marine_radio" target="_blank" rel="noopener">Wikipédia — VHF marítimo</a>
+      <a href="https://www.youtube.com/results?search_query=cftv+ip+configura%C3%A7%C3%A3o+onvif" target="_blank" rel="noopener">YouTube — CFTV IP e ONVIF</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana2-dia13-racks-ups.html">← Anterior: Racks e energia</a>
+      <a href="semana3-dia15-itil.html">Próximo: ITIL e chamados →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 2 · Dia 14 · Telecom offshore</p></footer>
+</body>
+</html>

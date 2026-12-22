@@ -1,0 +1,189 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 16: Segurança básica | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 3 · Dia 16</p>
+      <h1>Segurança básica de TI</h1>
+      <p class="lead">Antivírus, MFA, phishing, backup 3-2-1 e hardening básico. Segurança é responsabilidade de TODOS, não só do time de segurança.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana3-dia15-itil.html">← Anterior: ITIL</a>
+      <a href="semana3-dia17-rede-aplicada.html">Próximo: Rede aplicada →</a>
+    </div>
+
+    <section class="card">
+      <h2>Antivírus e EDR</h2>
+      <div class="concept">
+        <h3>Antivírus vs EDR</h3>
+        <ul>
+          <li><strong>Antivírus tradicional:</strong> compara arquivos com base de assinaturas (vírus conhecidos)</li>
+          <li><strong>EDR (Endpoint Detection and Response):</strong> detecta comportamento suspeito (ransomware, movimento lateral) + permite resposta remota</li>
+          <li><strong>Exemplos:</strong> Windows Defender (grátis, bom), CrowdStrike, SentinelOne, Microsoft Defender for Endpoint</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Windows Defender — comandos úteis</span>
+<span class="highlight-cmd">Start-MpScan</span> -ScanType QuickScan      <span class="comment"># Varredura rápida</span>
+<span class="highlight-cmd">Start-MpScan</span> -ScanType FullScan       <span class="comment"># Varredura completa</span>
+<span class="highlight-cmd">Get-MpThreat</span>                          <span class="comment"># Ameaças detectadas</span>
+<span class="highlight-cmd">Update-MpSignature</span>                    <span class="comment"># Atualizar assinaturas</span>
+<span class="highlight-cmd">Get-MpComputerStatus</span>                  <span class="comment"># Status do antivírus</span>
+
+<span class="comment"># Verificar se antivírus de terceiro está ativo (desativa Defender)</span>
+<span class="highlight-cmd">Get-CimInstance</span> -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct |
+  Select displayName, productState
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>MFA (Autenticação Multifator)</h2>
+      <div class="concept">
+        <h3>Por que MFA?</h3>
+        <p>MFA exige <strong>2 ou mais</strong> fatores para autenticar. Mesmo que alguém roube sua senha, não consegue entrar sem o segundo fator.</p>
+        <ul>
+          <li><strong>Algo que você sabe:</strong> senha</li>
+          <li><strong>Algo que você tem:</strong> celular, token, smart card</li>
+          <li><strong>Algo que você é:</strong> biometria (impressão digital, rosto)</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Tipos de MFA</h3>
+        <table>
+          <thead><tr><th>Tipo</th><th>Exemplo</th><th>Segurança</th></tr></thead>
+          <tbody>
+            <tr><td>SMS</td><td>Código por SMS</td><td>Baixa (SIM swap attack)</td></tr>
+            <tr><td>App authenticator</td><td>Google Authenticator, Microsoft Authenticator</td><td>Boa</td></tr>
+            <tr><td>Push notification</td><td>Aprovar no celular</td><td>Boa (cuidado com fatigue)</td></tr>
+            <tr><td>Hardware token</td><td>YubiKey, RSA SecurID</td><td>Excelente</td></tr>
+            <tr><td>Biometria</td><td>Impressão digital, Face ID</td><td>Boa</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Microsoft 365 — verificar status de MFA dos usuários</span>
+<span class="comment"># Requer módulo Microsoft.Graph</span>
+<span class="highlight-cmd">Connect-MgGraph</span> -Scopes "User.Read.All"
+<span class="highlight-cmd">Get-MgUser</span> -All | ForEach-Object {
+  $auth = Get-MgUserAuthenticationMethod -UserId $_.Id
+  [PSCustomObject]@{
+    User = $_.DisplayName
+    Methods = ($auth | Measure-Object).Count
+    HasMFA = ($auth | Measure-Object).Count -gt 1
+  }
+} | Format-Table
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Phishing — como identificar</h2>
+      <div class="concept">
+        <h3>Sinais de phishing</h3>
+        <ul>
+          <li><strong>Remetente suspeito:</strong> domínio errado (ex: <code>micros0ft.com</code> em vez de <code>microsoft.com</code>)</li>
+          <li><strong>Urgência/fear:</strong> "Sua conta será bloqueada em 24h!"</li>
+          <li><strong>Links:</strong> passe o mouse por cima — se a URL não bate, é golpe</li>
+          <li><strong>Anexos:</strong> .zip, .exe, .html inesperados</li>
+          <li><strong>Errores de escrita:</strong> gramática estranha</li>
+          <li><strong>Requisição de dados:</strong> pedem senha, CPF, dados bancários</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Como verificar um link suspeito (PowerShell)</span>
+<span class="highlight-cmd">Resolve-DnsName</span> micros0ft.com          <span class="comment"># Verifica se o domínio existe</span>
+<span class="highlight-cmd">Resolve-DnsName</span> microsoft.com         <span class="comment"># Compara com o oficial</span>
+
+<span class="comment"># Verificar cabeçalhos de email (mais avançado)</span>
+<span class="comment"># SPF: verify SPF record</span>
+<span class="highlight-cmd">Resolve-DnsName</span> -Type TXT gmail.com   <span class="comment"># Verifica registros SPF/DKIM/DMARC</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Backup 3-2-1 e hardening</h2>
+      <div class="concept">
+        <h3>Regra 3-2-1</h3>
+        <ul>
+          <li><strong>3 cópias</strong> dos dados (1 original + 2 backups)</li>
+          <li><strong>2 meios diferentes</strong> (ex: HDD + nuvem, ou SSD + fita)</li>
+          <li><strong>1 cópia offsite</strong> (fora do local físico — nuvem ou outro site)</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Hardening básico de estação</h3>
+        <ol>
+          <li>Manter SO atualizado (Windows Update)</li>
+          <li>Antivírus ativo e atualizado</li>
+          <li>Firefire do Windows ativo</li>
+          <li>MFA em contas administrativas</li>
+          <li>Política de senha forte (mín. 12 caracteres, complexidade)</li>
+          <li>Desabilitar contas/admins desnecessários</li>
+          <li>Não usar admin para tarefas do dia a dia (usar conta limitada)</li>
+          <li>UAC ativado (controle de conta de usuário)</li>
+          <li>BitLocker ativo (criptografia de disco)</li>
+          <li>Desabilitar SMBv1 (antigo, vulnerável)</li>
+        </ol>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Hardening rápido via PowerShell</span>
+<span class="comment"># Desabilitar SMBv1</span>
+<span class="highlight-cmd">Disable-WindowsOptionalFeature</span> -Online -FeatureName SMB1Protocol -NoRestart
+
+<span class="comment"># Ativar firewall</span>
+<span class="highlight-cmd">Set-NetFirewallProfile</span> -Profile Domain,Public,Private -Enabled True
+
+<span class="comment"># Verificar UAC</span>
+<span class="highlight-cmd">Get-ItemProperty</span> "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" | Select EnableLUA
+
+<span class="comment"># Verificar BitLocker</span>
+<span class="highlight-cmd">Get-BitLockerVolume</span> | Select MountPoint, VolumeStatus, ProtectionStatus
+
+<span class="comment"># Verificar atualizações pendentes</span>
+<span class="highlight-cmd">Get-HotFix</span> | Sort-Object InstalledOn -Descending | Select -First 10
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Verifique o status do seu antivírus: <code>Get-MpComputerStatus</code>. Está atualizado?</li>
+        <li>Liste 3 emails recentes que pareciam phishing. Identifique os sinais.</li>
+        <li>Escreva a regra 3-2-1 e explique com um exemplo prático de backup pessoal.</li>
+        <li>Faça o checklist de hardening no seu próprio PC (10 itens acima).</li>
+        <li>Simule: um usuário recebeu um email com anexo .zip e abriu. O que você faz? (Quarentena, analisar, alertar, verificar outros PCs)</li>
+        <li>Pesquise: o que é ransomware e como o backup 3-2-1 protege contra ele?</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://www.youtube.com/results?search_query=phishing+como+identificar+2024" target="_blank" rel="noopener">YouTube — Como identificar phishing</a>
+      <a href="https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/multi-factor-authentication" target="_blank" rel="noopener">Microsoft Docs — MFA</a>
+      <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA — Vulnerabilidades exploradas</a>
+      <a href="https://www.youtube.com/results?search_query=hardening+windows+10+11+seguran%C3%A7a" target="_blank" rel="noopener">YouTube — Hardening Windows</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana3-dia15-itil.html">← Anterior: ITIL</a>
+      <a href="semana3-dia17-rede-aplicada.html">Próximo: Rede aplicada →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 3 · Dia 16 · Segurança básica</p></footer>
+</body>
+</html>

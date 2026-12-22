@@ -1,0 +1,171 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dias 8-9: Active Directory | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 2 · Dias 8-9</p>
+      <h1>Active Directory e domínio</h1>
+      <p class="lead">O AD é o sistema central de gestão de usuários e computadores em empresas. Em offshore, é o que você vai gerenciar no dia a dia.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana1-dia6-7-vlan-wifi.html">← Anterior: VLAN e Wi-Fi</a>
+      <a href="semana2-dia10-11-windows.html">Próximo: Windows e periféricos →</a>
+    </div>
+
+    <section class="card">
+      <h2>O que é Active Directory?</h2>
+      <div class="concept">
+        <h3>Conceito</h3>
+        <p>Active Directory (AD) é o serviço de diretório da Microsoft. Funciona como uma "lista de todos os usuários, computadores e permissões" da rede, centralizada em um servidor.</p>
+        <ul>
+          <li><strong>LDAP:</strong> protocolo usado pelo AD para consultas</li>
+          <li><strong>Kerberos:</strong> protocolo de autenticação (o "visto" do usuário)</li>
+          <li><strong>Domain Controller (DC):</strong> servidor que hospeda o AD</li>
+          <li><strong>Domínio:</strong> fronteira administrativa (ex: <code>empresa.local</code>)</li>
+          <li><strong>OU (Organizational Unit):</strong> "pastas" dentro do AD para organizar objetos</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Domínio vs Grupo de Trabalho</h3>
+        <table>
+          <thead><tr><th>Aspecto</th><th>Domínio (AD)</th><th>Grupo de Trabalho</th></tr></thead>
+          <tbody>
+            <tr><td>Gestão</td><td>Centralizada no servidor</td><td>Local em cada PC</td></tr>
+            <tr><td>Usuário</td><td>Único login em qualquer PC do domínio</td><td>Login diferente em cada PC</td></tr>
+            <tr><td>Políticas</td><td>GPO aplicadas centralmente</td><td>Configuradas manualmente</td></tr>
+            <tr><td>Escalabilidade</td><td>Ideal para 10+ PCs</td><td>Apenas para poucos PCs</td></tr>
+            <tr><td>Segurança</td><td>Políticas de senha, bloqueio, auditoria</td><td>Básica, local</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Operações essenciais no AD</h2>
+      <div class="cmd-block">
+<span class="comment"># === POWERSHELL (como administrador no Domain Controller) ===</span>
+
+<span class="comment"># Importar módulo do AD</span>
+<span class="highlight-cmd">Import-Module ActiveDirectory</span>
+
+<span class="comment"># Criar usuário</span>
+<span class="highlight-cmd">New-ADUser</span> -Name "João Silva" -GivenName "João" -Surname "Silva" `
+  -SamAccountName "jsilva" -UserPrincipalName "jsilva@empresa.local" `
+  -Path "OU=TI,DC=empresa,DC=local" -AccountPassword (ConvertTo-SecureString "Senha@123" -AsPlainText -Force) `
+  -Enabled $true -ChangePasswordAtLogon $true
+
+<span class="comment"># Resetar senha</span>
+<span class="highlight-cmd">Set-ADAccountPassword</span> -Identity "jsilva" -NewPassword (ConvertTo-SecureString "NovaSenha@456" -AsPlainText -Force) -Reset
+
+<span class="comment"># Desbloquear conta</span>
+<span class="highlight-cmd">Unlock-ADAccount</span> -Identity "jsilva"
+
+<span class="comment"># Verificar se está bloqueada</span>
+<span class="highlight-cmd">Get-ADUser</span> -Identity "jsilva" -Properties LockedOut, Enabled, LastLogonDate
+
+<span class="comment"># Desativar usuário (ex: saída de funcionário)</span>
+<span class="highlight-cmd">Disable-ADAccount</span> -Identity "jsilva"
+
+<span class="comment"># Adicionar usuário a um grupo</span>
+<span class="highlight-cmd">Add-ADGroupMember</span> -Identity "Grupo_TI" -Members "jsilva"
+
+<span class="comment"># Listar membros de um grupo</span>
+<span class="highlight-cmd">Get-ADGroupMember</span> -Identity "Grupo_TI" | Select-Object Name, SamAccountName
+
+<span class="comment"># Buscar usuário</span>
+<span class="highlight-cmd">Get-ADUser</span> -Filter * -SearchBase "OU=TI,DC=empresa,DC=local" | Select-Object Name, Enabled, LastLogonDate
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># === DO PC CLIENTE (usuário comum, não precisa ser admin) ===</span>
+
+<span class="comment"># Ingressar PC no domínio (via GUI)</span>
+<span class="comment"># 1. Win+R → sysdm.cpl → Aba "Nome do Computador" → Alterar</span>
+<span class="comment"># 2. Selecionar "Domínio" → digitar empresa.local</span>
+<span class="comment"># 3. Digitar usuário e senha com permissão de admin do domínio</span>
+<span class="comment"># 4. Reiniciar o PC</span>
+
+<span class="comment"># Via PowerShell</span>
+<span class="highlight-cmd">Add-Computer</span> -DomainName "empresa.local" -Credential (Get-Credential) -Restart
+
+<span class="comment"># Verificar se o PC está no domínio</span>
+<span class="highlight-cmd">nltest /dsgetdc:empresa.local</span>
+<span class="highlight-cmd">whoami /upn</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Permissões NTFS vs Compartilhamento</h2>
+      <div class="concept">
+        <h3>Duas camadas de permissão</h3>
+        <p>Uma pasta no Windows tem <strong>duas</strong> permissões: NTFS (disco) e Compartilhamento (rede). O usuário precisa ter permissão nas <strong>duas</strong> para acessar via rede.</p>
+        <table>
+          <thead><tr><th>Aspecto</th><th>NTFS</th><th>Compartilhamento</th></tr></thead>
+          <tbody>
+            <tr><td>Escopo</td><td>Local + rede</td><td>Só rede</td></tr>
+            <tr><td>Granularidade</td><td>Arquivo e pasta individual</td><td>Pasta inteira</td></tr>
+            <tr><td>Herança</td><td>Sim (pasta pai → filho)</td><td>Não</td></tr>
+            <tr><td>Controle total</td><td>Admin precisa de NTFS</td><td>Admin pode não ter compartilhado</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Compartilhar pasta via PowerShell</span>
+<span class="highlight-cmd">New-SmbShare</span> -Name "Financeiro" -Path "D:\Dados\Financeiro" -FullAccess "EMPRESA\Grupo_Financeiro" -ChangeAccess "EMPRESA\Grupo_Geral"
+
+<span class="comment"># Ver compartilhamentos</span>
+<span class="highlight-cmd">Get-SmbShare</span>
+
+<span class="comment"># Conectar no compartilhamento de outro PC</span>
+<span class="highlight-cmd">net use</span> \\servidor\Financeiro /user:EMPRESA\jsilva
+
+<span class="comment"># Configurar permissão NTFS</span>
+<span class="highlight-cmd">icacls</span> "D:\Dados\Financeiro" /grant "EMPRESA\Grupo_Financeiro:(OI)(CI)F"
+<span class="comment"># OI = Object Inherit (herda para arquivos), CI = Container Inherit (herda para subpastas), F = Full</span>
+      </div>
+
+      <div class="tip-box">
+        <strong>Cenário real:</strong> Usuário não consegue abrir pasta no servidor. Checklist: 1) Ele está no grupo certo? 2) Compartilhamento liberado? 3) NTFS liberado? 4) Rede OK? (testar com <code>ping</code>)
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Se não tem VM de Windows Server, instale uma no VirtualBox (trial do Windows Server 2022) e promova a Domain Controller (dcpromo / ADDS role).</li>
+        <li>Crie 3 usuários e 2 grupos (TI e Comercial). Adicione os usuários aos grupos.</li>
+        <li>No PC cliente, ingresse no domínio e faça login com um dos usuários criados.</li>
+        <li>Crie uma pasta compartilhada com permissão NTFS para o grupo TI e teste o acesso de um usuário de outro grupo (deve negar).</li>
+        <li>Simule: usuário esqueceu a senha e está bloqueado. Faça o reset e unlock.</li>
+        <li>Escreva (em texto) o passo a passo de "criar usuário, adicionar ao grupo e compartilhar pasta" — isso é o que você vai fazer no emprego.</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/active-directory-domain-services" target="_blank" rel="noopener">Microsoft Docs — AD DS</a>
+      <a href="https://learn.microsoft.com/en-us/powershell/module/activedirectory/?view=windowsserver2022-ps" target="_blank" rel="noopener">Microsoft Docs — Cmdlets de Active Directory</a>
+      <a href="https://www.youtube.com/results?search_query=active+directory+curso+completo+2024" target="_blank" rel="noopener">YouTube — Curso completo de Active Directory</a>
+      <a href="https://www.youtube.com/results?search_query=ntfs+compartilhamento+diferen%C3%A7a" target="_blank" rel="noopener">YouTube — NTFS vs Compartilhamento</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana1-dia6-7-vlan-wifi.html">← Anterior: VLAN e Wi-Fi</a>
+      <a href="semana2-dia10-11-windows.html">Próximo: Windows e periféricos →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 2 · Dias 8-9 · Active Directory</p></footer>
+</body>
+</html>

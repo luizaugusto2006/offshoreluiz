@@ -1,0 +1,143 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 23: Entrevista técnica | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 4 · Dia 23</p>
+      <h1>Entrevista técnica e comportamental</h1>
+      <p class="lead">Como responder perguntas técnicas de TI/Telecom, usar o método STAR para histórias, e se preparar para entrevistas de offshore.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana4-dia22-linkedin.html">← Anterior: LinkedIn</a>
+      <a href="semana4-dia24-nrs.html">Próximo: NR-10 e NR-37 →</a>
+    </div>
+
+    <section class="card">
+      <h2>Método STAR — para responder "conte uma situação..."</h2>
+      <div class="concept">
+        <h3>Estrutura</h3>
+        <table>
+          <thead><tr><th>Letra</th><th>Significado</th><th>O que dizer</th></tr></thead>
+          <tbody>
+            <tr><td><strong>S</strong>ituation</td><td>Situação</td><td>"Na empresa X, um servidor de email caiu às 14h..."</td></tr>
+            <tr><td><strong>T</strong>ask</td><td>Tarefa</td><td>"Minha responsabilidade era restaurar o serviço em até 2h..."</td></tr>
+            <tr><td><strong>A</strong>ction</td><td>Ação</td><td>"Verifiquei logs, identifiquei erro de disco, troquei o HD e restaurei backup..."</td></tr>
+            <tr><td><strong>R</strong>esult</td><td>Resultado</td><td>"Serviço restaurado em 1h30. Usuários impactados: 0. Lição aprendida: monitorar SMART do disco."</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="concept">
+        <h3>3 histórias STAR para preparar</h3>
+        <ol>
+          <li><strong>Problema técnico:</strong> uma vez resolvi um problema difícil de rede/hardware</li>
+          <li><strong>Trabalho em equipe:</strong> uma vez precisei coordenar com outros profissionais</li>
+          <li><strong>Situação sob pressão:</strong> uma vez tive que resolver algo urgente com pressão</li>
+        </ol>
+        <p class="muted">Se não tem experiência recente, use situações de estudo, projetos, ou vida pessoal (organizar um evento, resolver problema em casa).</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Perguntas técnicas mais comuns (TI/Telecom)</h2>
+      <div class="concept">
+        <h3>Redes</h3>
+        <ul>
+          <li><strong>O que é VLAN?</strong> → Rede virtual que divide um switch físico em múltiplas redes lógicas, para segurança e organização.</li>
+          <li><strong>Diferença entre switch e hub?</strong> → Switch encamina só para a porta correta (aprende MACs); hub joga para todas.</li>
+          <li><strong>O que é NAT?</strong> → Traduz IP privado em IP público, permitindo múltiplos dispositivos usarem um IP.</li>
+          <li><strong>Como diagnosticar "sem internet"?</strong> → ipconfig → ping gateway → ping 8.8.8.8 → ping google.com (testa IP, rota, DNS).</li>
+          <li><strong>O que é subnet mask?</strong> → Define quantos bits são rede e quantos são host no IP.</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Windows/AD</h>
+        <ul>
+          <li><strong>O que é Active Directory?</strong> → Serviço de diretório da Microsoft para gerenciar usuários, computadores e permissões centralizadamente.</li>
+          <li><strong>Diferença NTFS vs Compartilhamento?</strong> → NTFS é local+rede (granular); Compartilhamento é só rede. Precisa das duas para acesso via rede.</li>
+          <li><strong>O que é GPO?</strong> → Group Policy Object: política aplicada centralmente no AD (senhas, software, configurações).</li>
+          <li><strong>Como resetar senha no AD?</strong> → Set-ADAccountPassword ou GUI (Active Directory Users and Computers).</li>
+        </ul>
+      </div>
+
+      <div class="concept">
+        <h3>Telecom offshore</h3>
+        <ul>
+          <li><strong>O que é VSAT?</strong> → Comunicação via satélite usada em plataformas/navios. Alta latência (~600ms).</li>
+          <li><strong>O que é VoIP?</strong> → Telefonia sobre IP. Usa SIP (sinalização) e RTP (áudio). Precisa de QoS.</li>
+          <li><strong>O que é CBSP/T-HUET?</strong> → Certificações obrigatórias de segurança para embarque. T-HUET precisa ser OPITO.</li>
+          <li><strong>Como funciona CFTV IP?</strong> → Câmeras conectadas via rede (PoE), gravadas em NVR. Codec H.265 economiza espaço.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Perguntas comportamentais</h2>
+      <div class="concept">
+        <h3>Perguntas clássicas + como responder</h3>
+        <table>
+          <thead><tr><th>Pergunta</th><th>O que avaliam</th><th>Dica</th></tr></thead>
+          <tbody>
+            <tr><td>"Por que quer trabalhar offshore?"</td><td>Motivação, expectativa realista</td><td>Fale de desafio técnico, remuneração, e que está ciente da escala/isolamento</td></tr>
+            <tr><td>"Como lida com pressão?"</td><td>Cap sob stress</td><td>Use STAR: situação urgente → como priorizou → resultado</td></tr>
+            <tr><td>"Trabalha bem em equipe?"</td><td>Convivência 14x14</td><td>Exemplo de colaboração, handover, comunicação clara</td></tr>
+            <tr><td>"Onde se vê em 5 anos?"</td><td>Estabilidade, ambição</td><td>Querer crescer técnicamente na área offshore (NOL, supervisão, especialista)</td></tr>
+            <tr><td>"Tem disponibilidade para embarcar?"</td><td>Restrição de escala</td><td>Responda com clareza e confirmação (14x14, 12x12)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Dicas para entrevista de offshore</h2>
+      <div class="concept">
+        <ul>
+          <li><strong>Pesquise a empresa:</strong> saiba o que ela faz (FPSO, perfuração, serviços de TI)</li>
+          <li><strong>Mostre que entende a escala:</strong> 14x14, confinamento, comunicação limitada</li>
+          <li><strong>Certificações:</strong> mesmo planejadas, mencione (mostra comprometimento)</li>
+          <li><strong>Sério sobre segurança:</strong> em offshore, segurança é questão de vida (não é exagero)</li>
+          <li><strong>Pergunte:</strong> "Como é a estrutura de TI na plataforma?" "Qual equipamento uso?"</li>
+          <li><strong>Vista-se bem:</strong> mesmo por vídeo, camisa social faz diferença</li>
+          <li><strong>Câmera ligada:</strong> olhe para a câmera, não para a tela</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Escreva 3 histórias STAR completas (uma técnica, uma equipe, uma pressão).</li>
+        <li>Responda em voz alta: "O que é VLAN?" e "Como diagnosticar sem internet?" (grave no celular e ouça).</li>
+        <li>Pesquise 3 vagas reais de TI offshore e anote os requisitos que você já tem e os que falta.</li>
+        <li>Simule uma entrevista: peça para alguém da família fazer perguntas (ou grave sozinho respondendo).</li>
+        <li>Prepare 3 perguntas para fazer ao entrevistador.</li>
+        <li>Estude a empresa: qual o ramo, onde fica a base, quantas plataformas tem.</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://www.youtube.com/results?search_query=m%C3%A9todo+star+entrevista+como+responder" target="_blank" rel="noopener">YouTube — Método STAR explicado</a>
+      <a href="https://www.youtube.com/results?search_query=entrevista+ti+perguntas+t%C3%A9cnicas" target="_blank" rel="noopener">YouTube — Perguntas técnicas de TI</a>
+      <a href="https://www.youtube.com/results?search_query=como+responder+entrevista+comportamental" target="_blank" rel="noopener">YouTube — Entrevista comportamental</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana4-dia22-linkedin.html">← Anterior: LinkedIn</a>
+      <a href="semana4-dia24-nrs.html">Próximo: NR-10 e NR-37 →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 4 · Dia 23 · Entrevista técnica</p></footer>
+</body>
+</html>

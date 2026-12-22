@@ -1,0 +1,162 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dia 18: Windows Server | Plano Offshore</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../estudos.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="tag">Semana 3 · Dia 18</p>
+      <h1>Windows Server — papéis e serviços</h1>
+      <p class="lead">DHCP, DNS, file server, compartilhamento e logs. O que roda no servidor que sustenta a rede corporativa.</p>
+      <nav class="nav"><a href="index.html">← Plano de estudos</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="lesson-nav">
+      <a href="semana3-dia17-rede-aplicada.html">← Anterior: Rede aplicada</a>
+      <a href="semana3-dia19-linux.html">Próximo: Linux básico →</a>
+    </div>
+
+    <section class="card">
+      <h2>Papéis do Windows Server</h2>
+      <div class="concept">
+        <h3>Server Manager — instalar papéis</h3>
+        <p>Windows Server não vem com tudo ativado. Você instala "papéis" (roles) conforme a função do servidor:</p>
+        <table>
+          <thead><tr><th>Papel</th><th>Função</th><th>Quando usar</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AD DS</strong></td><td>Active Directory Domain Services</td><td>Autenticação e gestão de usuários</td></tr>
+            <tr><td><strong>DHCP Server</strong></td><td>Distribuição automática de IPs</td><td>Rede corporativa</td></tr>
+            <tr><td><strong>DNS Server</strong></td><td>Resolução de nomes</td><td>Sempre com AD DS</td></tr>
+            <tr><td><strong>File and Storage</strong></td><td>Servidor de arquivos</td><td>Compartilhamentos centralizados</td></tr>
+            <tr><td><strong>Web Server (IIS)</strong></td><td>Servidor web</td><td>Hospedar sites internos</td></tr>
+            <tr><td><strong>Hyper-V</strong></td><td>Máquinas virtuais</td><td>Virtualização de servidores</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Instalar papel via PowerShell</span>
+<span class="highlight-cmd">Install-WindowsFeature</span> -Name DHCP -IncludeManagementTools
+<span class="highlight-cmd">Install-WindowsFeature</span> -Name DNS -IncludeManagementTools
+<span class="highlight-cmd">Install-WindowsFeature</span> -Name FS-FileServer -IncludeManagementTools
+
+<span class="comment"># Ver papéis instalados</span>
+<span class="highlight-cmd">Get-WindowsFeature</span> | Where-Object Installed -eq $true | Select-Object Name, DisplayName
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>DHCP Server</h2>
+      <div class="concept">
+        <h3>Configuração básica</h3>
+        <ul>
+          <li><strong>Escopo (Scope):</strong> faixa de IPs que o servidor distribui</li>
+          <li><strong>Reservas:</strong> IP fixo para um MAC específico</li>
+          <li><strong>Exclusões:</strong> IPs que NÃO serão distribuídos (para servidores, impressoras)</li>
+          <li><strong>Lease:</strong> tempo que o IP fica com o cliente (padrão: 8 dias)</li>
+          <li><strong>Opções:</strong> gateway, DNS, WINS distribuídos junto com o IP</li>
+        </ul>
+      </div>
+
+      <div class="cmd-block">
+<span class="comment"># Configurar escopo DHCP (PowerShell)</span>
+<span class="highlight-cmd">Add-DhcpServerv4Scope</span> -Name "Rede-TI" -StartRange 192.168.1.100 -EndRange 192.168.1.200 -SubnetMask 255.255.255.0
+
+<span class="comment"># Configurar opções (gateway, DNS)</span>
+<span class="highlight-cmd">Set-DhcpServerv4OptionValue</span> -ScopeId 192.168.1.0 -Router 192.168.1.1 -DnsServer 192.168.1.10
+
+<span class="comment"># Criar reserva (IP fixo para MAC)</span>
+<span class="highlight-cmd">Add-DhcpServerv4Reservation</span> -ScopeId 192.168.1.0 -IPAddress 192.168.1.50 -ClientId "AA-BB-CC-DD-EE-FF" -Description "Impressora Recepcao"
+
+<span class="comment"># Ver escopos e reservas</span>
+<span class="highlight-cmd">Get-DhcpServerv4Scope</span>
+<span class="highlight-cmd">Get-DhcpServerv4Reservation</span> -ScopeId 192.168.1.0
+
+<span class="comment"># Ver concessões ativas (quem tem qual IP)</span>
+<span class="highlight-cmd">Get-DhcpServerv4Lease</span> -ScopeId 192.168.1.0
+      </div>
+
+      <div class="tip-box">
+        <strong>Cenário real:</strong> Usuário sem IP → verificar se o lease expirou (<code>ipconfig /renew</code>), se há IP disponível no escopo, se o servidor DHCP está respondendo (porta 67/68 UDP).
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>DNS Server (interno)</h2>
+      <div class="cmd-block">
+<span class="comment"># Criar registro A (nome → IP)</span>
+<span class="highlight-cmd">Add-DnsServerResourceRecordA</span> -ZoneName "empresa.local" -Name "servidor" -IPv4Address 192.168.1.10
+
+<span class="comment"># Criar registro CNAME (alias)</span>
+<span class="highlight-cmd">Add-DnsServerResourceRecordCName</span> -ZoneName "empresa.local" -HostNameAlias "servidor.empresa.local" -Name "www"
+
+<span class="comment"># Ver zonas e registros</span>
+<span class="highlight-cmd">Get-DnsServerZone</span>
+<span class="highlight-cmd">Get-DnsServerResourceRecord</span> -ZoneName "empresa.local"
+
+<span class="comment"># Configurar forwarder (encaminha consultas externas)</span>
+<span class="highlight-cmd">Set-DnsServerForwarder</span> -IPAddress "8.8.8.8","8.8.4.4"
+
+<span class="comment"># Limpar cache DNS do servidor</span>
+<span class="highlight-cmd">Clear-DnsServerCache</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>File Server e logs</h2>
+      <div class="cmd-block">
+<span class="comment"># Criar compartilhamento com permissões</span>
+<span class="highlight-cmd">New-SmbShare</span> -Name "Projetos" -Path "D:\Projetos" `
+  -FullAccess "EMPRESA\Admin_TI" `
+  -ChangeAccess "EMPRESA\Grupo_Tecnico" `
+  -ReadAccess "EMPRESA\Todos"
+
+<span class="comment"># Ver uso de espaço nos compartilhamentos</span>
+<span class="highlight-cmd">Get-SmbShare</span> | ForEach-Object {
+  $stats = Get-SmbShareStatistics -Name $_.Name
+  [PSCustomObject]@{ Share = $_.Name; OpenFiles = $stats.NumberOfOpenFiles }
+}
+
+<span class="comment"># Auditoria: quem acessou o compartilhamento</span>
+<span class="comment"># Configurar em: propriedades da pasta → Segurança → Avançado → Auditoria</span>
+<span class="highlight-cmd">Get-WinEvent</span> -FilterHashtable @{LogName='Security'; ID=5140} -MaxEvents 10  <span class="comment"># Acesso a compartilhamento</span>
+
+<span class="comment"># Cota de disco (limitar espaço por usuário/pasta)</span>
+<span class="highlight-cmd">Set-FsQuota</span> -Path "D:\Projetos" -Size 10GB -WarningSize 8GB
+      </div>
+    </section>
+
+    <section class="practice">
+      <h3>Exercícios práticos</h3>
+      <ol>
+        <li>Instale Windows Server no VirtualBox (trial 180 dias) e instale os papéis: AD DS, DHCP, DNS.</li>
+        <li>Crie um escopo DHCP de 192.168.1.100-192.168.1.200 com gateway e DNS.</li>
+        <li>Crie uma reserva DHCP para um PC específico (use o MAC real do seu PC).</li>
+        <li>Crie um registro DNS A para um servidor fictício e teste com <code>nslookup</code>.</li>
+        <li>Crie um compartilhamento com 3 níveis de permissão (Full, Change, Read) e teste o acesso.</li>
+        <li>Configure uma cota de 1GB em uma pasta e teste o que acontece ao exceder.</li>
+      </ol>
+    </section>
+
+    <section class="ext-links">
+      <h3>Links externos recomendados</h3>
+      <a href="https://learn.microsoft.com/en-us/windows-server/networking/dns/" target="_blank" rel="noopener">Microsoft Docs — DNS Server</a>
+      <a href="https://learn.microsoft.com/en-us/windows-server/networking/dhcp/dhcp-administer-the-dhcp-server-service" target="_blank" rel="noopener">Microsoft Docs — DHCP</a>
+      <a href="https://www.youtube.com/results?search_query=windows+server+2022+curso+completo+portugu%C3%AAs" target="_blank" rel="noopener">YouTube — Curso Windows Server 2022</a>
+      <a href="https://www.youtube.com/results?search_query=dhcp+dns+file+server+windows+server+tutorial" target="_blank" rel="noopener">YouTube — DHCP, DNS e File Server</a>
+    </section>
+
+    <div class="lesson-nav">
+      <a href="semana3-dia17-rede-aplicada.html">← Anterior: Rede aplicada</a>
+      <a href="semana3-dia19-linux.html">Próximo: Linux básico →</a>
+    </div>
+  </main>
+  <footer class="wrap footer"><p>Semana 3 · Dia 18 · Windows Server</p></footer>
+</body>
+</html>
